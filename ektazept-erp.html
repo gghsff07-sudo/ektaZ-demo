@@ -9,6 +9,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/modules.css">
     <link rel="stylesheet" href="css/table.css">
+    <link rel="stylesheet" href="css/components.css">
     <link rel="stylesheet" href="css/orders.css">
     <link rel="stylesheet" href="css/employees.css">
     <link rel="stylesheet" href="css/calendar.css">
@@ -70,7 +71,27 @@
             line-height: 1.5;
             overflow-x: hidden;
             -webkit-font-smoothing: antialiased;
+            position: relative;
         }
+
+        /* Paint the sidebar column behind the fixed sidebar so full-page
+           screenshots and tall viewports show one continuous white column */
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            width: var(--sidebar-w);
+            background: var(--surface);
+            border-right: 1px solid var(--line);
+            z-index: 0;
+            pointer-events: none;
+            transition: width 0.24s var(--ease);
+        }
+        body.sidebar-collapsed::before { width: var(--sidebar-c); }
+        @media (max-width: 1024px) { body::before { width: var(--sidebar-c); } }
+        @media (max-width: 768px) { body::before { display: none; } }
 
         .app-container { display: flex; min-height: 100vh; }
 
@@ -83,11 +104,14 @@
             flex-direction: column;
             position: fixed;
             height: 100vh;
+            max-height: 100vh;
             left: 0;
             top: 0;
             z-index: 100;
             transition: width 0.24s var(--ease);
         }
+        /* Long pages: sidebar keeps its own scroll; the nav area absorbs it */
+        .sidebar-nav { flex: 1; overflow-y: auto; }
         .sidebar.collapsed { width: var(--sidebar-c); }
 
         .sidebar-header {

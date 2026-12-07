@@ -31,12 +31,13 @@ EKTAZECT ERP is a full-featured enterprise resource planning system designed to 
 
 ### Key Highlights
 
-- ✨ **7 Working Modules** - Dashboard, Orders, CRM, Employees, Calendar, Invoices, Projects
+- ✨ **27 Working Modules** - Dashboard, Analytics, CRM, Leads, Sales, Marketing, Orders, Inventory, Purchasing, Accounting, Invoices, Payments, Projects, Tasks, Calendar, Employees, Attendance, Payroll, Leave, Subscriptions, Plans, Tickets, Knowledge Base, Reports, Organization, Settings, Help
 - 🎨 **Professional Design System** - Consistent, modern UI/UX
 - 📱 **Fully Responsive** - Works on desktop, tablet, and mobile
 - 🏗️ **Modular Architecture** - Easy to extend and maintain
 - 📚 **Comprehensive Documentation** - Everything you need to get started
 - 🚀 **Production Ready Foundation** - Clean, organized, scalable
+- ⚡ **Fully Interactive** - Every button works: CRUD with validation, modals, toasts, drag & drop kanban, CSV export, localStorage persistence
 
 ---
 

@@ -74,6 +74,21 @@ class ERPApp {
         }
     }
 
+    /** Navigate to another module (usable from inside any module). */
+    navigate(moduleName) {
+        const navItem = document.querySelector(`.nav-item[data-module="${moduleName}"]`);
+        if (navItem) {
+            navItem.click();
+        } else {
+            this.loadModule(moduleName);
+        }
+    }
+
+    /** Re-render the currently active module (after data changes). */
+    reload() {
+        this.loadModule(this.currentModule);
+    }
+
     showUnderConstruction(moduleName) {
         const contentArea = document.querySelector('.content-area');
         const moduleInfo = this.getModuleInfo(moduleName);
@@ -154,6 +169,7 @@ class ERPApp {
 
         sidebarToggle?.addEventListener('click', () => {
             sidebar.classList.toggle('collapsed');
+            document.body.classList.toggle('sidebar-collapsed', sidebar.classList.contains('collapsed'));
         });
 
         mobileMenuBtn?.addEventListener('click', (e) => {
