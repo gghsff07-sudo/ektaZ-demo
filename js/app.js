@@ -1,4 +1,4 @@
-// EKTAZECT ERP - Main Application Controller
+// Ektazept ERP — main application controller
 class ERPApp {
     constructor() {
         this.currentModule = 'dashboard';
@@ -19,17 +19,16 @@ class ERPApp {
             item.addEventListener('click', (e) => {
                 e.preventDefault();
                 const module = item.dataset.module;
-                
+
                 if (module) {
                     this.loadModule(module);
                     this.setActiveNav(item);
-                    
+
                     // Close mobile menu
                     if (window.innerWidth <= 768) {
                         document.getElementById('sidebar').classList.remove('mobile-open');
                     }
-                    
-                    // Smooth scroll to top
+
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                 }
             });
@@ -45,33 +44,29 @@ class ERPApp {
 
     async loadModule(moduleName) {
         const contentArea = document.querySelector('.content-area');
-        
-        // Show loading state
-        contentArea.innerHTML = `
-            <div style="display: flex; align-items: center; justify-content: center; min-height: 400px;">
-                <div style="text-align: center; color: var(--color-text-secondary);">
-                    <div style="font-size: 24px; margin-bottom: 12px;">⏳</div>
-                    <div>Loading ${moduleName}...</div>
-                </div>
-            </div>
-        `;
+
+        // Loading state: one quiet fade, no spinner art
+        contentArea.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;min-height:400px;color:var(--ink-3);font-size:14px;">Loading…</div>';
 
         try {
-            // Dynamically import the module
             const module = await import(`./modules/${moduleName}.js`);
-            
-            // Store module instance
+
             this.modules[moduleName] = module;
             this.currentModule = moduleName;
-            
-            // Render the module
+
             if (module.render) {
                 contentArea.innerHTML = module.render();
-                
-                // Initialize module if it has init function
                 if (module.init) {
                     module.init();
                 }
+                // Short entrance: fade and rise, once
+                contentArea.animate(
+                    [
+                        { opacity: 0, transform: 'translateY(6px)' },
+                        { opacity: 1, transform: 'translateY(0)' },
+                    ],
+                    { duration: 240, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+                );
             }
         } catch (error) {
             console.error(`Error loading module ${moduleName}:`, error);
@@ -82,27 +77,27 @@ class ERPApp {
     showUnderConstruction(moduleName) {
         const contentArea = document.querySelector('.content-area');
         const moduleInfo = this.getModuleInfo(moduleName);
-        
+
         contentArea.innerHTML = `
             <div class="page-header">
-                <h1 class="page-title">${moduleInfo.title}</h1>
-                <p class="page-description">${moduleInfo.description}</p>
+                <div>
+                    <h1 class="page-title">${moduleInfo.title}</h1>
+                    <p class="page-description">${moduleInfo.description}</p>
+                </div>
             </div>
-            <div class="construction-container">
-                <div class="construction-card">
-                    <div class="construction-icon">🚧</div>
-                    <h2 class="construction-title">Module Under Construction</h2>
-                    <p class="construction-message">
-                        This module is currently being developed. We're building an intelligent, 
-                        comprehensive ERP system with AI-powered insights, automation, and seamless integration.
-                    </p>
-                    <div class="status-badge">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <circle cx="12" cy="12" r="10"/>
-                            <polyline points="12 6 12 12 16 14"/>
+            <div style="display:flex;align-items:center;justify-content:center;min-height:400px;">
+                <div style="background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-l);padding:48px;max-width:440px;text-align:center;">
+                    <div style="width:48px;height:48px;margin:0 auto 20px;border-radius:var(--radius-m);background:var(--raised);display:flex;align-items:center;justify-content:center;color:var(--ink-2);">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 8v4"/><path d="M12 16h.01"/>
+                            <path d="M10.3 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.7 3.86a2 2 0 0 0-3.4 0z"/>
                         </svg>
-                        Coming Soon
                     </div>
+                    <h2 style="font-size:18px;font-weight:600;margin-bottom:8px;">In development</h2>
+                    <p style="color:var(--ink-2);font-size:14px;line-height:1.6;">
+                        ${moduleInfo.title} is being built. It will appear here with the rest of the workspace.
+                    </p>
+                    <span class="status-badge status-neutral" style="margin-top:20px;">Coming soon</span>
                 </div>
             </div>
         `;
@@ -112,33 +107,33 @@ class ERPApp {
         const moduleData = {
             dashboard: { title: 'Dashboard', description: 'Real-time business analytics and key performance indicators' },
             analytics: { title: 'Analytics', description: 'Advanced analytics and predictive insights' },
-            crm: { title: 'Customer Relationship Management', description: 'Manage customers, leads, and sales pipeline with AI-powered automation' },
-            leads: { title: 'Lead Management', description: 'Smart lead scoring, qualification, and automated follow-ups' },
-            sales: { title: 'Sales Management', description: 'Sales pipeline, opportunities, and revenue tracking' },
-            marketing: { title: 'Marketing', description: 'Campaign management, email automation, and marketing analytics' },
-            orders: { title: 'Order Management', description: 'Process and track customer orders and fulfillment' },
-            inventory: { title: 'Inventory Management', description: 'Stock tracking, warehouse management, and inventory optimization' },
-            purchasing: { title: 'Purchasing & Procurement', description: 'Supplier management, purchase orders, and procurement workflow' },
+            crm: { title: 'CRM', description: 'Manage customers, leads, and the sales pipeline' },
+            leads: { title: 'Leads', description: 'Lead scoring, qualification, and follow-ups' },
+            sales: { title: 'Sales', description: 'Sales pipeline, opportunities, and revenue tracking' },
+            marketing: { title: 'Marketing', description: 'Campaign management and marketing analytics' },
+            orders: { title: 'Orders', description: 'Process and track customer orders and fulfillment' },
+            inventory: { title: 'Inventory', description: 'Stock tracking, warehouse management, and inventory optimization' },
+            purchasing: { title: 'Purchasing', description: 'Supplier management, purchase orders, and procurement workflow' },
             accounting: { title: 'Accounting', description: 'General ledger, accounts payable/receivable, and financial reporting' },
-            invoices: { title: 'Invoicing', description: 'Create, send, and track invoices with automated billing' },
-            payments: { title: 'Payment Processing', description: 'Multi-gateway payment processing and reconciliation' },
-            projects: { title: 'Project Management', description: 'Project planning, tracking, and team collaboration' },
-            tasks: { title: 'Task Management', description: 'Task assignment, tracking, and workflow automation' },
-            calendar: { title: 'Calendar & Scheduling', description: 'Event scheduling, meeting management, and calendar integration' },
-            employees: { title: 'Employee Management', description: 'Employee profiles, onboarding, and HR records' },
-            attendance: { title: 'Attendance Tracking', description: 'Time tracking, shift scheduling, and attendance analytics' },
-            payroll: { title: 'Payroll Management', description: 'Automated payroll processing, tax calculations, and compliance' },
-            leave: { title: 'Leave Management', description: 'Leave requests, approvals, and balance tracking' },
-            subscriptions: { title: 'Subscription Management', description: 'Manage customer subscriptions and recurring billing' },
-            plans: { title: 'Subscription Plans', description: 'Configure pricing tiers and subscription plans' },
-            tickets: { title: 'Support Tickets', description: 'Multi-channel customer support and ticket management' },
-            knowledge: { title: 'Knowledge Base', description: 'Self-service portal and documentation management' },
-            reports: { title: 'Reports & Analytics', description: 'Custom reports, dashboards, and business intelligence' },
-            organization: { title: 'Organization Management', description: 'Multi-tenant organization structure and department management' },
-            settings: { title: 'System Settings', description: 'Configuration, permissions, and system preferences' },
-            help: { title: 'Help & Support', description: 'Documentation, tutorials, and support resources' }
+            invoices: { title: 'Invoices', description: 'Create, send, and track invoices' },
+            payments: { title: 'Payments', description: 'Multi-gateway payment processing and reconciliation' },
+            projects: { title: 'Projects', description: 'Project planning, tracking, and team collaboration' },
+            tasks: { title: 'Tasks', description: 'Task assignment, tracking, and workflow automation' },
+            calendar: { title: 'Calendar', description: 'Event scheduling, meeting management, and calendar integration' },
+            employees: { title: 'Employees', description: 'Employee profiles, onboarding, and HR records' },
+            attendance: { title: 'Attendance', description: 'Time tracking, shift scheduling, and attendance analytics' },
+            payroll: { title: 'Payroll', description: 'Payroll processing, tax calculations, and compliance' },
+            leave: { title: 'Leave', description: 'Leave requests, approvals, and balance tracking' },
+            subscriptions: { title: 'Subscriptions', description: 'Customer subscriptions and recurring billing' },
+            plans: { title: 'Plans', description: 'Pricing tiers and subscription plans' },
+            tickets: { title: 'Tickets', description: 'Multi-channel customer support and ticket management' },
+            knowledge: { title: 'Knowledge base', description: 'Self-service portal and documentation management' },
+            reports: { title: 'Reports', description: 'Custom reports, dashboards, and business intelligence' },
+            organization: { title: 'Organization', description: 'Multi-tenant organization structure and department management' },
+            settings: { title: 'Settings', description: 'Configuration, permissions, and system preferences' },
+            help: { title: 'Help & support', description: 'Documentation, tutorials, and support resources' },
         };
-        
+
         return moduleData[moduleName] || { title: moduleName, description: '' };
     }
 
@@ -161,7 +156,8 @@ class ERPApp {
             sidebar.classList.toggle('collapsed');
         });
 
-        mobileMenuBtn?.addEventListener('click', () => {
+        mobileMenuBtn?.addEventListener('click', (e) => {
+            e.stopPropagation();
             sidebar.classList.toggle('mobile-open');
         });
 

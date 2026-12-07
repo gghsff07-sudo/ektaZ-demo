@@ -1,104 +1,100 @@
-/* Employee Module Styles */
+/* ============================================================
+   Ektazept ERP — employees: directory cards
+   ============================================================ */
 
 .employee-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-    gap: var(--space-2xl);
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 16px;
 }
 
 .employee-card {
-    background: var(--color-surface);
-    border-radius: var(--radius-lg);
-    padding: var(--space-2xl);
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-l);
+    padding: 20px;
     display: flex;
     flex-direction: column;
-    gap: var(--space-lg);
+    gap: 14px;
+    transition: border-color 0.15s var(--ease);
 }
-
-.employee-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-}
+.employee-card:hover { border-color: var(--ink-3); }
 
 .employee-card-header {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     justify-content: space-between;
+    gap: 12px;
 }
 
 .employee-avatar-large {
-    width: 64px;
-    height: 64px;
-    border-radius: 50%;
-    background: var(--color-primary-light);
-    color: var(--color-primary);
+    width: 44px; height: 44px;
+    border-radius: var(--radius-m);
+    background: var(--accent-soft);
+    color: var(--accent-ink);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-weight: 700;
-    font-size: 20px;
+    font-weight: 600;
+    font-size: 15px;
     flex-shrink: 0;
 }
 
-.employee-info {
-    text-align: left;
-}
+.employee-info { min-width: 0; }
 
 .employee-name {
-    font-size: 18px;
+    font-size: 15px;
     font-weight: 600;
-    color: var(--color-text-primary);
-    margin-bottom: var(--space-xs);
+    color: var(--ink);
+    line-height: 1.2;
 }
 
 .employee-role {
-    font-size: 14px;
-    font-weight: 500;
-    color: var(--color-text-primary);
-    margin-bottom: var(--space-xs);
+    font-size: 13px;
+    color: var(--ink-2);
+    margin-top: 2px;
 }
 
 .employee-department {
-    font-size: 13px;
-    color: var(--color-text-secondary);
+    font-size: 12px;
+    color: var(--ink-3);
+    margin-top: 1px;
 }
 
+/* Contact rows: icon + text, one column */
 .employee-details {
     display: flex;
     flex-direction: column;
-    gap: var(--space-md);
-    padding-top: var(--space-lg);
-    border-top: 1px solid var(--color-border);
+    border-top: 1px solid var(--hairline);
 }
 
 .employee-detail-row {
     display: flex;
     align-items: center;
-    gap: var(--space-md);
+    gap: 8px;
+    padding: 7px 0;
     font-size: 13px;
-    color: var(--color-text-secondary);
+    color: var(--ink-2);
+    border-bottom: 1px solid var(--hairline);
 }
+.employee-detail-row:last-child { border-bottom: none; }
 
 .employee-detail-row svg {
+    width: 14px; height: 14px;
+    stroke: var(--ink-3); fill: none;
+    stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
     flex-shrink: 0;
 }
 
-.employee-actions {
+.employee-detail-row .mono { font-size: 12px; }
+
+.employee-card-actions {
     display: flex;
-    gap: var(--space-md);
-    padding-top: var(--space-lg);
-    border-top: 1px solid var(--color-border);
+    gap: 8px;
+    margin-top: auto;
 }
+.employee-card-actions .btn { flex: 1; justify-content: center; }
 
-.employee-actions .btn {
-    flex: 1;
-}
-
-/* Responsive */
 @media (max-width: 768px) {
-    .employee-grid {
-        grid-template-columns: 1fr;
-    }
+    .employee-grid { grid-template-columns: 1fr; }
 }

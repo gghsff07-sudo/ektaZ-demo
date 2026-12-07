@@ -3,519 +3,349 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EKTAZECT ERP - Business Management Platform</title>
+    <title>Ektazept ERP — Business Management</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/modules.css">
-    <link rel="stylesheet" href="css/orders.css">
     <link rel="stylesheet" href="css/table.css">
+    <link rel="stylesheet" href="css/orders.css">
     <link rel="stylesheet" href="css/employees.css">
     <link rel="stylesheet" href="css/calendar.css">
     <link rel="stylesheet" href="css/projects.css">
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
 
         :root {
-            /* Color System */
-            --color-canvas: #F5F6F8;
-            --color-surface: #FFFFFF;
-            --color-text-primary: #20242B;
-            --color-text-secondary: #737B87;
-            --color-border: #E7E9ED;
-            --color-primary: #6366F1;
-            --color-primary-hover: #4F46E5;
-            --color-primary-light: #EEF2FF;
-            
-            /* Status Colors */
-            --color-success: #10B981;
-            --color-warning: #F59E0B;
-            --color-error: #EF4444;
-            --color-info: #3B82F6;
-            
-            /* Spacing Scale */
-            --space-xs: 4px;
-            --space-sm: 8px;
-            --space-md: 12px;
-            --space-lg: 16px;
-            --space-xl: 20px;
-            --space-2xl: 24px;
-            --space-3xl: 32px;
-            
-            /* Border Radius */
-            --radius-sm: 8px;
-            --radius-md: 10px;
-            --radius-lg: 14px;
-            --radius-xl: 16px;
-            
-            /* Sidebar */
-            --sidebar-width: 240px;
-            --sidebar-collapsed-width: 64px;
-            
-            /* Typography */
-            --font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', 'Geist', system-ui, sans-serif;
+            /* Surfaces — quiet ink-tinted ramp */
+            --bg: #F4F5F8;
+            --surface: #FFFFFF;
+            --raised: #EDEEF3;
+            --line: #E6E8EF;
+            --hairline: rgba(27, 29, 38, 0.08);
+
+            /* Text roles */
+            --ink: #1B1D26;
+            --ink-2: #54586B;
+            --ink-3: #7E8298;
+
+            /* One accent */
+            --accent: #2B4ACB;
+            --accent-deep: #223CA6;
+            --accent-soft: #E9EDFB;
+            --accent-ink: #2B4ACB;
+
+            /* Semantic, toned to sit in the ramp */
+            --positive: #12805C;  --positive-soft: #DFF3EA;
+            --negative: #C0392B;  --negative-soft: #FBE0DC;
+            --warning: #9A5B00;   --warning-soft: #FBEBCF;
+            --info: #2B4ACB;      --info-soft: #E9EDFB;
+
+            /* Calendar event pastels */
+            --ev-blue-bg: #DCE4FA;  --ev-blue-ink: #42609E;
+            --ev-green-bg: #DFF0DC; --ev-green-ink: #4E7A44;
+            --ev-peach-bg: #FAE9D2; --ev-peach-ink: #9A6A24;
+            --ev-lilac-bg: #E9E2F9; --ev-lilac-ink: #6B54B0;
+
+            /* Type */
+            --font: 'Figtree', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+            --mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+            /* Radius */
+            --radius-s: 8px;
+            --radius-m: 10px;
+            --radius-l: 14px;
+
+            /* Shell */
+            --sidebar-w: 248px;
+            --sidebar-c: 68px;
+            --ease: cubic-bezier(0.22, 1, 0.36, 1);
         }
 
+        html { font-size: 14px; }
         body {
-            font-family: var(--font-family);
-            background-color: var(--color-canvas);
-            color: var(--color-text-primary);
-            font-size: 14px;
+            font-family: var(--font);
+            background: var(--bg);
+            color: var(--ink);
             line-height: 1.5;
             overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
         }
 
-        /* Application Shell */
-        .app-container {
-            display: flex;
-            min-height: 100vh;
-        }
+        .app-container { display: flex; min-height: 100vh; }
 
-        /* Sidebar */
+        /* ================= Sidebar ================= */
         .sidebar {
-            width: var(--sidebar-width);
-            background: var(--color-surface);
-            border-right: 1px solid var(--color-border);
+            width: var(--sidebar-w);
+            background: var(--surface);
+            border-right: 1px solid var(--line);
             display: flex;
             flex-direction: column;
             position: fixed;
             height: 100vh;
             left: 0;
             top: 0;
-            transition: width 0.3s ease;
             z-index: 100;
+            transition: width 0.24s var(--ease);
         }
-
-        .sidebar.collapsed {
-            width: var(--sidebar-collapsed-width);
-        }
+        .sidebar.collapsed { width: var(--sidebar-c); }
 
         .sidebar-header {
-            padding: var(--space-2xl) var(--space-lg);
-            border-bottom: 1px solid var(--color-border);
+            height: 64px;
+            padding: 0 16px 0 20px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: var(--space-md);
-        }
-
-        .logo {
-            display: flex;
-            align-items: center;
-            gap: var(--space-md);
-            font-size: 18px;
-            font-weight: 700;
-            color: var(--color-primary);
-        }
-
-        .logo-icon {
-            width: 32px;
-            height: 32px;
-            background: var(--color-primary);
-            border-radius: var(--radius-sm);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
-            font-weight: 700;
             flex-shrink: 0;
         }
 
-        .logo-text {
-            white-space: nowrap;
-            transition: opacity 0.3s ease;
-        }
-
-        .sidebar.collapsed .logo-text {
-            opacity: 0;
-            width: 0;
-            overflow: hidden;
-        }
+        .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
+        .logo svg { width: 26px; height: 26px; flex-shrink: 0; }
+        .logo-text { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; transition: opacity 0.2s var(--ease); }
+        .sidebar.collapsed .logo-text { opacity: 0; width: 0; overflow: hidden; }
 
         .sidebar-toggle {
-            background: none;
-            border: none;
-            cursor: pointer;
-            padding: var(--space-sm);
-            color: var(--color-text-secondary);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: var(--radius-sm);
-            transition: background 0.2s ease;
+            width: 32px; height: 32px;
+            display: flex; align-items: center; justify-content: center;
+            background: none; border: none; cursor: pointer;
+            color: var(--ink-3); border-radius: var(--radius-s);
+            transition: color 0.15s var(--ease), background 0.15s var(--ease);
         }
+        .sidebar-toggle:hover { background: var(--raised); color: var(--ink); }
 
-        .sidebar-toggle:hover {
-            background: var(--color-canvas);
-        }
+        .sidebar-nav { flex: 1; overflow-y: auto; padding: 4px 12px 16px; }
+        .sidebar-nav::-webkit-scrollbar { width: 4px; }
+        .sidebar-nav::-webkit-scrollbar-thumb { background: var(--line); border-radius: 2px; }
 
-        .sidebar-nav {
-            flex: 1;
-            overflow-y: auto;
-            padding: var(--space-lg);
-        }
-
-        .nav-section {
-            margin-bottom: var(--space-2xl);
-        }
-
+        .nav-section { margin-top: 20px; }
+        .nav-section:first-child { margin-top: 4px; }
         .nav-section-title {
-            font-size: 11px;
-            font-weight: 600;
-            color: var(--color-text-secondary);
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            padding: 0 var(--space-md);
-            margin-bottom: var(--space-sm);
-            transition: opacity 0.3s ease;
+            font-size: 12.5px; font-weight: 500;
+            color: var(--ink-3);
+            padding: 0 10px;
+            margin-bottom: 6px;
+            white-space: nowrap;
+            transition: opacity 0.2s var(--ease);
         }
-
-        .sidebar.collapsed .nav-section-title {
-            opacity: 0;
-            height: 0;
-            margin: 0;
-        }
+        .sidebar.collapsed .nav-section-title { opacity: 0; height: 0; margin: 0; overflow: hidden; }
 
         .nav-item {
-            display: flex;
-            align-items: center;
-            gap: var(--space-md);
-            padding: var(--space-md) var(--space-md);
-            color: var(--color-text-primary);
+            display: flex; align-items: center; gap: 10px;
+            height: 34px;
+            padding: 0 10px;
+            color: var(--ink-2);
             text-decoration: none;
-            border-radius: var(--radius-sm);
-            margin-bottom: var(--space-xs);
+            border-radius: var(--radius-s);
+            margin-bottom: 2px;
             cursor: pointer;
-            transition: all 0.2s ease;
+            font-size: 14px; font-weight: 500;
             position: relative;
+            transition: background 0.15s var(--ease), color 0.15s var(--ease);
         }
-
-        .nav-item:hover {
-            background: var(--color-canvas);
-        }
-
-        .nav-item.active {
-            background: var(--color-primary-light);
-            color: var(--color-primary);
-            font-weight: 500;
-        }
-
+        .nav-item:hover { background: var(--raised); color: var(--ink); }
+        .nav-item.active { background: var(--accent-soft); color: var(--accent-ink); font-weight: 500; }
         .nav-item.active::before {
             content: '';
             position: absolute;
-            left: 0;
-            top: 50%;
-            transform: translateY(-50%);
+            left: -12px;
+            top: 7px; bottom: 7px;
             width: 3px;
-            height: 60%;
-            background: var(--color-primary);
-            border-radius: 0 2px 2px 0;
+            border-radius: 0 3px 3px 0;
+            background: var(--accent);
         }
 
         .nav-icon {
-            width: 20px;
-            height: 20px;
-            flex-shrink: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            width: 18px; height: 18px; flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center;
         }
+        .nav-icon svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 
-        .nav-label {
-            white-space: nowrap;
-            transition: opacity 0.3s ease;
-        }
+        .nav-label { white-space: nowrap; transition: opacity 0.2s var(--ease); }
+        .sidebar.collapsed .nav-label { opacity: 0; width: 0; overflow: hidden; }
 
-        .sidebar.collapsed .nav-label {
-            opacity: 0;
-            width: 0;
-            overflow: hidden;
+        .nav-badge {
+            margin-left: auto;
+            font-family: var(--mono);
+            font-size: 11px; font-weight: 500;
+            background: var(--negative-soft); color: var(--negative);
+            min-width: 18px; height: 18px;
+            border-radius: 9px;
+            display: grid; place-items: center;
+            padding: 0 5px;
+            transition: opacity 0.2s var(--ease);
         }
+        .sidebar.collapsed .nav-badge { opacity: 0; width: 0; overflow: hidden; padding: 0; }
 
         .sidebar-footer {
-            padding: var(--space-lg);
-            border-top: 1px solid var(--color-border);
+            padding: 12px;
+            border-top: 1px solid var(--line);
+            flex-shrink: 0;
         }
 
-        /* Main Content */
+        .side-user {
+            display: flex; align-items: center; gap: 10px;
+            padding: 8px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius-m);
+            cursor: pointer;
+            transition: border-color 0.15s var(--ease);
+        }
+        .side-user:hover { border-color: var(--ink-3); }
+        .side-avatar {
+            width: 32px; height: 32px; flex-shrink: 0;
+            border-radius: var(--radius-s);
+            background: var(--accent);
+            color: #fff;
+            display: grid; place-items: center;
+            font-size: 12px; font-weight: 600;
+        }
+        .side-user-info { min-width: 0; flex: 1; }
+        .side-user-name { font-size: 13.5px; font-weight: 600; line-height: 1.2; white-space: nowrap; }
+        .side-user-email { font-size: 12px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .side-user svg { width: 16px; height: 16px; stroke: var(--ink-3); fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+        .sidebar.collapsed .side-user-info, .sidebar.collapsed .side-user svg { display: none; }
+        .sidebar.collapsed .side-user { justify-content: center; padding: 4px; }
+
+        /* ================= Main ================= */
         .main-content {
             flex: 1;
-            margin-left: var(--sidebar-width);
-            transition: margin-left 0.3s ease;
+            margin-left: var(--sidebar-w);
+            transition: margin-left 0.24s var(--ease);
             display: flex;
             flex-direction: column;
+            min-width: 0;
         }
+        .sidebar.collapsed ~ .main-content { margin-left: var(--sidebar-c); }
 
-        .sidebar.collapsed ~ .main-content {
-            margin-left: var(--sidebar-collapsed-width);
-        }
-
-        /* Top Header */
         .top-header {
-            background: var(--color-surface);
-            border-bottom: 1px solid var(--color-border);
-            padding: var(--space-lg) var(--space-3xl);
+            height: 64px;
+            background: var(--surface);
+            border-bottom: 1px solid var(--line);
+            padding: 0 28px;
             display: flex;
             align-items: center;
             justify-content: space-between;
+            gap: 16px;
             position: sticky;
             top: 0;
             z-index: 50;
         }
 
-        .header-left {
-            display: flex;
-            align-items: center;
-            gap: var(--space-lg);
-        }
+        .header-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
 
         .search-bar {
-            position: relative;
-            width: 400px;
+            display: flex; align-items: center; gap: 10px;
+            width: 400px; max-width: 100%;
+            height: 40px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius-m);
+            padding: 0 10px 0 14px;
+            background: var(--surface);
+            transition: border-color 0.15s var(--ease);
         }
-
+        .search-bar:focus-within { border-color: var(--accent); }
+        .search-bar svg { width: 16px; height: 16px; stroke: var(--ink-3); fill: none; stroke-width: 1.8; stroke-linecap: round; flex-shrink: 0; }
         .search-input {
-            width: 100%;
-            padding: var(--space-md) var(--space-lg) var(--space-md) 40px;
-            border: 1px solid var(--color-border);
-            border-radius: var(--radius-sm);
-            font-size: 14px;
-            background: var(--color-canvas);
-            transition: all 0.2s ease;
+            flex: 1; min-width: 0;
+            border: none; outline: none;
+            background: none;
+            font: inherit; font-size: 14px;
+            color: var(--ink);
+        }
+        .search-input::placeholder { color: var(--ink-3); }
+        .search-kbd {
+            font-family: var(--mono);
+            font-size: 11.5px;
+            color: var(--ink-3);
+            border: 1px solid var(--line);
+            background: var(--bg);
+            padding: 2px 7px;
+            border-radius: 6px;
+            white-space: nowrap;
         }
 
-        .search-input:focus {
-            outline: none;
-            border-color: var(--color-primary);
-            background: var(--color-surface);
-        }
-
-        .search-icon {
-            position: absolute;
-            left: var(--space-md);
-            top: 50%;
-            transform: translateY(-50%);
-            color: var(--color-text-secondary);
-        }
-
-        .header-right {
-            display: flex;
-            align-items: center;
-            gap: var(--space-lg);
-        }
+        .header-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 
         .header-action {
-            padding: var(--space-sm);
-            background: none;
-            border: none;
-            cursor: pointer;
-            border-radius: var(--radius-sm);
-            color: var(--color-text-secondary);
+            width: 36px; height: 36px;
+            display: flex; align-items: center; justify-content: center;
+            background: none; border: none; cursor: pointer;
+            border-radius: var(--radius-s);
+            color: var(--ink-2);
             position: relative;
-            transition: all 0.2s ease;
+            transition: background 0.15s var(--ease), color 0.15s var(--ease);
         }
-
-        .header-action:hover {
-            background: var(--color-canvas);
-            color: var(--color-text-primary);
-        }
+        .header-action:hover { background: var(--raised); color: var(--ink); }
+        .header-action svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 
         .notification-badge {
-            position: absolute;
-            top: 4px;
-            right: 4px;
-            width: 8px;
-            height: 8px;
-            background: var(--color-error);
+            position: absolute; top: 7px; right: 7px;
+            width: 7px; height: 7px;
+            background: var(--negative);
             border-radius: 50%;
-            border: 2px solid var(--color-surface);
+            border: 2px solid var(--surface);
         }
 
         .user-menu {
-            display: flex;
-            align-items: center;
-            gap: var(--space-md);
-            padding: var(--space-sm) var(--space-md);
-            border-radius: var(--radius-sm);
+            display: flex; align-items: center; gap: 8px;
+            padding: 4px 8px 4px 4px;
+            border: none; background: none;
+            border-radius: 999px;
             cursor: pointer;
-            transition: background 0.2s ease;
+            font: inherit;
+            transition: background 0.15s var(--ease);
         }
-
-        .user-menu:hover {
-            background: var(--color-canvas);
-        }
-
+        .user-menu:hover { background: var(--raised); }
         .user-avatar {
-            width: 32px;
-            height: 32px;
+            width: 32px; height: 32px;
             border-radius: 50%;
-            background: var(--color-primary);
-            color: white;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 600;
-            font-size: 12px;
+            background: var(--accent);
+            color: #fff;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 600; font-size: 12px;
         }
+        .user-menu .nav-label { font-size: 13.5px; font-weight: 500; color: var(--ink); }
+        .user-menu svg { width: 14px; height: 14px; stroke: var(--ink-3); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-        /* Content Area */
+        /* ================= Content ================= */
         .content-area {
             flex: 1;
-            padding: var(--space-3xl);
+            padding: 28px;
+            max-width: 1560px;
+            width: 100%;
+            margin: 0 auto;
         }
 
-        .page-header {
-            margin-bottom: var(--space-3xl);
-        }
+        .hidden { display: none !important; }
 
-        .page-title {
-            font-size: 28px;
-            font-weight: 600;
-            margin-bottom: var(--space-sm);
-        }
-
-        .page-description {
-            color: var(--color-text-secondary);
-            font-size: 14px;
-        }
-
-        /* Under Construction Card */
-        .construction-container {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            min-height: 500px;
-        }
-
-        .construction-card {
-            background: var(--color-surface);
-            border-radius: var(--radius-lg);
-            padding: var(--space-3xl) var(--space-3xl);
-            text-align: center;
-            max-width: 500px;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-        }
-
-        .construction-icon {
-            width: 80px;
-            height: 80px;
-            margin: 0 auto var(--space-2xl);
-            background: var(--color-primary-light);
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--color-primary);
-            font-size: 36px;
-        }
-
-        .construction-title {
-            font-size: 24px;
-            font-weight: 600;
-            margin-bottom: var(--space-md);
-        }
-
-        .construction-message {
-            color: var(--color-text-secondary);
-            margin-bottom: var(--space-2xl);
-            line-height: 1.6;
-        }
-
-        .status-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: var(--space-sm);
-            padding: var(--space-sm) var(--space-lg);
-            background: var(--color-warning);
-            color: white;
-            border-radius: 999px;
-            font-size: 12px;
-            font-weight: 500;
-        }
-
-        /* Responsive Design */
-        @media (max-width: 1024px) {
-            .sidebar {
-                width: var(--sidebar-collapsed-width);
-            }
-
-            .sidebar .logo-text,
-            .sidebar .nav-label,
-            .sidebar .nav-section-title {
-                opacity: 0;
-                width: 0;
-                overflow: hidden;
-            }
-
-            .main-content {
-                margin-left: var(--sidebar-collapsed-width);
-            }
-
-            .search-bar {
-                width: 300px;
-            }
-        }
-
-        @media (max-width: 768px) {
-            .sidebar {
-                transform: translateX(-100%);
-            }
-
-            .sidebar.mobile-open {
-                transform: translateX(0);
-            }
-
-            .main-content {
-                margin-left: 0;
-            }
-
-            .top-header {
-                padding: var(--space-lg);
-            }
-
-            .search-bar {
-                display: none;
-            }
-
-            .content-area {
-                padding: var(--space-lg);
-            }
-
-            .page-title {
-                font-size: 22px;
-            }
-
-            .construction-card {
-                padding: var(--space-2xl);
-            }
-        }
-
-        /* Mobile Menu Button */
         .mobile-menu-btn {
             display: none;
-            padding: var(--space-sm);
-            background: none;
-            border: none;
-            cursor: pointer;
-            color: var(--color-text-primary);
+            width: 36px; height: 36px;
+            padding: 0;
+            background: none; border: none; cursor: pointer;
+            color: var(--ink);
+            align-items: center; justify-content: center;
+        }
+        .mobile-menu-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; }
+
+        /* ================= Responsive ================= */
+        @media (max-width: 1024px) {
+            .sidebar { width: var(--sidebar-c); }
+            .sidebar .logo-text, .sidebar .nav-label, .sidebar .nav-section-title, .sidebar .nav-badge { opacity: 0; width: 0; overflow: hidden; }
+            .main-content { margin-left: var(--sidebar-c); }
+            .search-bar { width: 280px; }
         }
 
         @media (max-width: 768px) {
-            .mobile-menu-btn {
-                display: flex;
-            }
-        }
-
-        /* Utility Classes */
-        .hidden {
-            display: none !important;
-        }
-
-        /* Icons (using Unicode symbols) */
-        .icon {
-            font-style: normal;
-            line-height: 1;
+            .sidebar { transform: translateX(-100%); width: var(--sidebar-w); }
+            .sidebar .logo-text, .sidebar .nav-label, .sidebar .nav-section-title { opacity: 1; width: auto; }
+            .sidebar.mobile-open { transform: translateX(0); box-shadow: 0 0 0 100vmax rgba(27,29,38,0.24); }
+            .main-content { margin-left: 0; }
+            .top-header { padding: 0 16px; }
+            .search-bar { display: none; }
+            .content-area { padding: 16px; }
+            .mobile-menu-btn { display: flex; }
+            .user-menu .nav-label, .user-menu svg { display: none; }
         }
     </style>
 </head>
@@ -524,225 +354,219 @@
         <!-- Sidebar Navigation -->
         <aside class="sidebar" id="sidebar">
             <div class="sidebar-header">
-                <div class="logo">
-                    <div class="logo-icon">E</div>
-                    <span class="logo-text">EKTAZECT</span>
-                </div>
+                <a href="#" class="logo" aria-label="Ektazept home">
+                    <svg viewBox="0 0 26 26" aria-hidden="true">
+                        <rect x="2" y="2" width="10" height="10" rx="3" fill="#2B4ACB"/>
+                        <rect x="14" y="2" width="10" height="10" rx="3" fill="#7A96E8"/>
+                        <rect x="2" y="14" width="10" height="10" rx="3" fill="#B9C9F2"/>
+                        <rect x="14" y="14" width="10" height="10" rx="3" fill="#4E6BD6"/>
+                    </svg>
+                    <span class="logo-text">Ektazept</span>
+                </a>
                 <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M3 12h18M3 6h18M3 18h18"/>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+                        <rect x="3" y="4" width="18" height="16" rx="3"/>
+                        <path d="M9 4v16"/>
                     </svg>
                 </button>
             </div>
 
-            <nav class="sidebar-nav">
-                <!-- Overview Section -->
+            <nav class="sidebar-nav" aria-label="Modules">
                 <div class="nav-section">
                     <div class="nav-section-title">Overview</div>
                     <a href="#" class="nav-item active" data-module="dashboard">
-                        <span class="nav-icon">📊</span>
+                        <span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></svg></span>
                         <span class="nav-label">Dashboard</span>
                     </a>
                     <a href="#" class="nav-item" data-module="analytics">
-                        <span class="nav-icon">📈</span>
+                        <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 5-6"/></svg></span>
                         <span class="nav-label">Analytics</span>
                     </a>
                 </div>
 
-                <!-- Sales & CRM Section -->
                 <div class="nav-section">
-                    <div class="nav-section-title">Sales & CRM</div>
+                    <div class="nav-section-title">Sales &amp; CRM</div>
                     <a href="#" class="nav-item" data-module="crm">
-                        <span class="nav-icon">👥</span>
+                        <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
                         <span class="nav-label">CRM</span>
                     </a>
                     <a href="#" class="nav-item" data-module="leads">
-                        <span class="nav-icon">🎯</span>
+                        <span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span>
                         <span class="nav-label">Leads</span>
                     </a>
                     <a href="#" class="nav-item" data-module="sales">
-                        <span class="nav-icon">💰</span>
+                        <span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg></span>
                         <span class="nav-label">Sales</span>
                     </a>
                     <a href="#" class="nav-item" data-module="marketing">
-                        <span class="nav-icon">📢</span>
+                        <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg></span>
                         <span class="nav-label">Marketing</span>
                     </a>
                 </div>
 
-                <!-- Operations Section -->
                 <div class="nav-section">
                     <div class="nav-section-title">Operations</div>
                     <a href="#" class="nav-item" data-module="orders">
-                        <span class="nav-icon">📦</span>
+                        <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg></span>
                         <span class="nav-label">Orders</span>
+                        <span class="nav-badge">6</span>
                     </a>
                     <a href="#" class="nav-item" data-module="inventory">
-                        <span class="nav-icon">📋</span>
+                        <span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg></span>
                         <span class="nav-label">Inventory</span>
                     </a>
                     <a href="#" class="nav-item" data-module="purchasing">
-                        <span class="nav-icon">🛒</span>
+                        <span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg></span>
                         <span class="nav-label">Purchasing</span>
                     </a>
                 </div>
 
-                <!-- Finance Section -->
                 <div class="nav-section">
                     <div class="nav-section-title">Finance</div>
                     <a href="#" class="nav-item" data-module="accounting">
-                        <span class="nav-icon">💳</span>
+                        <span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></span>
                         <span class="nav-label">Accounting</span>
                     </a>
                     <a href="#" class="nav-item" data-module="invoices">
-                        <span class="nav-icon">🧾</span>
+                        <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></svg></span>
                         <span class="nav-label">Invoices</span>
                     </a>
                     <a href="#" class="nav-item" data-module="payments">
-                        <span class="nav-icon">💵</span>
+                        <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/></svg></span>
                         <span class="nav-label">Payments</span>
                     </a>
                 </div>
 
-                <!-- Projects Section -->
                 <div class="nav-section">
                     <div class="nav-section-title">Projects</div>
                     <a href="#" class="nav-item" data-module="projects">
-                        <span class="nav-icon">🚀</span>
+                        <span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></span>
                         <span class="nav-label">Projects</span>
                     </a>
                     <a href="#" class="nav-item" data-module="tasks">
-                        <span class="nav-icon">✅</span>
+                        <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="m9 11 3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
                         <span class="nav-label">Tasks</span>
                     </a>
                     <a href="#" class="nav-item" data-module="calendar">
-                        <span class="nav-icon">📅</span>
+                        <span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg></span>
                         <span class="nav-label">Calendar</span>
                     </a>
                 </div>
 
-                <!-- Human Resources Section -->
                 <div class="nav-section">
                     <div class="nav-section-title">Human Resources</div>
                     <a href="#" class="nav-item" data-module="employees">
-                        <span class="nav-icon">👤</span>
+                        <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
                         <span class="nav-label">Employees</span>
                     </a>
                     <a href="#" class="nav-item" data-module="attendance">
-                        <span class="nav-icon">⏱️</span>
+                        <span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></span>
                         <span class="nav-label">Attendance</span>
                     </a>
                     <a href="#" class="nav-item" data-module="payroll">
-                        <span class="nav-icon">💸</span>
+                        <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg></span>
                         <span class="nav-label">Payroll</span>
                     </a>
                     <a href="#" class="nav-item" data-module="leave">
-                        <span class="nav-icon">🌴</span>
+                        <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg></span>
                         <span class="nav-label">Leave</span>
                     </a>
                 </div>
 
-                <!-- SaaS Section -->
                 <div class="nav-section">
-                    <div class="nav-section-title">SaaS & Subscriptions</div>
+                    <div class="nav-section-title">SaaS &amp; Subscriptions</div>
                     <a href="#" class="nav-item" data-module="subscriptions">
-                        <span class="nav-icon">🔄</span>
+                        <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg></span>
                         <span class="nav-label">Subscriptions</span>
                     </a>
                     <a href="#" class="nav-item" data-module="plans">
-                        <span class="nav-icon">📊</span>
+                        <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7l10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg></span>
                         <span class="nav-label">Plans</span>
                     </a>
                 </div>
 
-                <!-- Support Section -->
                 <div class="nav-section">
                     <div class="nav-section-title">Support</div>
                     <a href="#" class="nav-item" data-module="tickets">
-                        <span class="nav-icon">🎫</span>
+                        <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg></span>
                         <span class="nav-label">Tickets</span>
                     </a>
                     <a href="#" class="nav-item" data-module="knowledge">
-                        <span class="nav-icon">📚</span>
-                        <span class="nav-label">Knowledge Base</span>
+                        <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span>
+                        <span class="nav-label">Knowledge base</span>
                     </a>
                 </div>
 
-                <!-- Reports Section -->
                 <div class="nav-section">
                     <div class="nav-section-title">Reports</div>
                     <a href="#" class="nav-item" data-module="reports">
-                        <span class="nav-icon">📄</span>
+                        <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M8 16v-5"/><path d="M13 16V6"/><path d="M18 16v-8"/></svg></span>
                         <span class="nav-label">Reports</span>
                     </a>
                 </div>
 
-                <!-- Settings Section -->
                 <div class="nav-section">
                     <div class="nav-section-title">System</div>
                     <a href="#" class="nav-item" data-module="organization">
-                        <span class="nav-icon">🏢</span>
+                        <span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01"/><path d="M16 6h.01"/><path d="M12 6h.01"/><path d="M8 10h.01"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 14h.01"/><path d="M16 14h.01"/><path d="M12 14h.01"/></svg></span>
                         <span class="nav-label">Organization</span>
                     </a>
                     <a href="#" class="nav-item" data-module="settings">
-                        <span class="nav-icon">⚙️</span>
+                        <span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
                         <span class="nav-label">Settings</span>
+                    </a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Help</div>
+                    <a href="#" class="nav-item" data-module="help">
+                        <span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></span>
+                        <span class="nav-label">Help &amp; support</span>
                     </a>
                 </div>
             </nav>
 
             <div class="sidebar-footer">
-                <a href="#" class="nav-item" data-module="help">
-                    <span class="nav-icon">❓</span>
-                    <span class="nav-label">Help & Support</span>
-                </a>
+                <div class="side-user" role="button" tabindex="0">
+                    <div class="side-avatar">AD</div>
+                    <div class="side-user-info">
+                        <div class="side-user-name">Admin</div>
+                        <div class="side-user-email">admin@ektazept.io</div>
+                    </div>
+                    <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
+                </div>
             </div>
         </aside>
 
         <!-- Main Content Area -->
         <main class="main-content">
-            <!-- Top Header -->
             <header class="top-header">
                 <div class="header-left">
                     <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open menu">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M3 12h18M3 6h18M3 18h18"/>
-                        </svg>
+                        <svg viewBox="0 0 24 24"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
                     </button>
                     <div class="search-bar">
-                        <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <circle cx="11" cy="11" r="8"/>
-                            <path d="m21 21-4.35-4.35"/>
-                        </svg>
-                        <input type="text" class="search-input" placeholder="Search (Ctrl+K)" aria-label="Global search">
+                        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+                        <input type="text" class="search-input" placeholder="Search" aria-label="Global search">
+                        <span class="search-kbd">⌘K</span>
                     </div>
                 </div>
                 <div class="header-right">
                     <button class="header-action" aria-label="Notifications">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
-                            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
-                        </svg>
+                        <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
                         <span class="notification-badge"></span>
                     </button>
                     <button class="header-action" aria-label="Quick actions">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <circle cx="12" cy="12" r="1"/>
-                            <circle cx="12" cy="5" r="1"/>
-                            <circle cx="12" cy="19" r="1"/>
-                        </svg>
+                        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></svg>
                     </button>
-                    <div class="user-menu">
-                        <div class="user-avatar">AD</div>
+                    <button class="user-menu" aria-label="Account menu">
+                        <span class="user-avatar">AD</span>
                         <span class="nav-label">Admin</span>
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="m6 9 6 6 6-6"/>
-                        </svg>
-                    </div>
+                        <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+                    </button>
                 </div>
             </header>
 
-            <!-- Content Area -->
             <div class="content-area" id="contentArea">
                 <!-- Content will be loaded dynamically -->
             </div>

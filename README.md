@@ -260,11 +260,25 @@ Comprehensive documentation is available in the `docs/` folder:
 ### Colors
 
 ```css
-Primary:   #6366F1  /* Indigo - Main brand */
-Success:   #10B981  /* Green - Positive */
-Warning:   #F59E0B  /* Amber - Caution */
-Error:     #EF4444  /* Red - Errors */
-Info:      #3B82F6  /* Blue - Information */
+/* Surfaces - quiet ink-tinted ramp */
+--bg: #F4F5F8        /* page background */
+--surface: #FFFFFF   /* cards and panels */
+--raised: #EDEEF3    /* active rows, inputs */
+--line: #E6E8EF      /* hairline borders */
+
+/* Text roles */
+--ink: #1B1D26       /* primary */
+--ink-2: #54586B     /* secondary */
+--ink-3: #7E8298     /* muted, meta */
+
+/* One accent */
+--accent: #2B4ACB    /* primary actions, selection, the one number that matters */
+
+/* Semantic, toned to sit in the ramp */
+--positive: #12805C  --negative: #C0392B
+--warning: #9A5B00   --info: #2B4ACB
+
+/* Type: Figtree for interface, JetBrains Mono for figures and meta */
 ```
 
 ### Components

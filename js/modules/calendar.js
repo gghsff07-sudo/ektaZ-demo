@@ -1,96 +1,132 @@
 // Calendar Module
-const sampleEvents = [
-    { id: 1, title: 'Team Meeting', time: '09:00 AM', duration: '1h', type: 'meeting', color: '#6366F1' },
-    { id: 2, title: 'Project Review', time: '11:00 AM', duration: '2h', type: 'meeting', color: '#10B981' },
-    { id: 3, title: 'Client Call', time: '02:00 PM', duration: '30m', type: 'call', color: '#F59E0B' },
-    { id: 4, title: 'Product Demo', time: '03:30 PM', duration: '1h', type: 'demo', color: '#3B82F6' },
+// Week grid with pastel event blocks (ref2) + tasks rail (ref1).
+// Week of Mon Dec 7 – Fri Dec 11, 2026. Today = Mon Dec 7.
+
+const HOURS = [9, 10, 11, 12, 13, 14, 15, 16];          // 9:00 → 17:00
+const ROW_H = 56;                                        // px per hour
+const GRID_TOP = 0;
+
+// dayIndex: 0 = Mon … 4 = Fri
+const weekEvents = [
+    { day: 0, start: 9,  end: 10.5, title: 'Board meeting',      type: 'blue'  },
+    { day: 0, start: 12, end: 13,   title: 'Lunch break',        type: 'green' },
+    { day: 0, start: 15, end: 16,   title: 'Client call',        type: 'peach' },
+    { day: 1, start: 10, end: 11.5, title: 'Weekly team sync',   type: 'blue'  },
+    { day: 1, start: 14, end: 15,   title: 'Product demo',       type: 'lilac' },
+    { day: 2, start: 9,  end: 10,   title: 'Pipeline review',    type: 'blue'  },
+    { day: 2, start: 13, end: 14.5, title: 'Design workshop',    type: 'peach' },
+    { day: 3, start: 11, end: 12,   title: '1:1 with Sarah',     type: 'green' },
+    { day: 3, start: 15, end: 16,   title: 'Sprint planning',    type: 'blue'  },
+    { day: 4, start: 10, end: 11,   title: 'Chores',             type: 'peach' },
+    { day: 4, start: 14, end: 15.5, title: 'Retro',              type: 'lilac' },
+];
+
+const mondayEvents = [
+    { time: '09:00', title: 'Board meeting',   meta: '1h 30m · Essentials' },
+    { time: '12:00', title: 'Lunch break',     meta: '1h · Personal' },
+    { time: '15:00', title: 'Client call',     meta: '1h · Acme Corp' },
+];
+
+const taskGroups = [
+    {
+        name: 'This week', count: '1/6', dot: 'var(--positive)',
+        items: [
+            { label: 'Shop for groceries', done: true },
+            { label: 'Finalize portfolio', done: false },
+            { label: 'Prepare goals for January', done: false },
+            { label: 'Buy client gifts', done: false },
+        ],
+    },
+    {
+        name: 'Team tasks', count: '9/17', dot: 'var(--accent)',
+        items: [
+            { label: 'Review Q1 roadmap draft', done: false },
+            { label: 'Send invoice to Metro Systems', done: true },
+        ],
+    },
+    {
+        name: 'Books to read', count: '2/5', dot: 'var(--warning)',
+        items: [
+            { label: 'Shape Up', done: true },
+            { label: 'Steal Like an Artist', done: false },
+            { label: 'Lean UX', done: false },
+        ],
+    },
+];
+
+const DAYS = [
+    { label: 'Mon', num: '07', today: true },
+    { label: 'Tue', num: '08', today: false },
+    { label: 'Wed', num: '09', today: false },
+    { label: 'Thu', num: '10', today: false },
+    { label: 'Fri', num: '11', today: false },
 ];
 
 export function render() {
-    const today = new Date();
-    const dateString = today.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
-    
     return `
         <div class="page-header">
             <div>
-                <h1 class="page-title">Calendar & Scheduling</h1>
-                <p class="page-description">${dateString}</p>
+                <h1 class="page-title">December 7, 2026</h1>
+                <p class="page-description">11 events this week · 3 today</p>
             </div>
             <button class="btn btn-primary">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <line x1="12" y1="5" x2="12" y2="19"/>
-                    <line x1="5" y1="12" x2="19" y2="12"/>
-                </svg>
-                Create Event
+                <svg viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+                Create event
             </button>
         </div>
 
         <div class="calendar-container">
-            <!-- Calendar Header -->
+            <!-- Toolbar -->
             <div class="calendar-header">
                 <div class="calendar-nav">
-                    <button class="btn btn-secondary btn-sm">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <polyline points="15 18 9 12 15 6"/>
-                        </svg>
+                    <span class="calendar-title">Dec 7 – 11, 2026</span>
+                    <button class="btn btn-secondary btn-sm" aria-label="Previous week">
+                        <svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
                     </button>
                     <button class="btn btn-secondary btn-sm">Today</button>
-                    <button class="btn btn-secondary btn-sm">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <polyline points="9 18 15 12 9 6"/>
-                        </svg>
+                    <button class="btn btn-secondary btn-sm" aria-label="Next week">
+                        <svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
                     </button>
                 </div>
                 <div class="calendar-views">
-                    <button class="filter-tab active">Day</button>
-                    <button class="filter-tab">Week</button>
+                    <button class="filter-tab active">Week</button>
                     <button class="filter-tab">Month</button>
                 </div>
             </div>
 
             <div class="calendar-grid-container">
-                <!-- Left: Today's Events -->
+                <!-- Left rail: today + tasks -->
                 <div class="calendar-sidebar">
-                    <h3 class="calendar-sidebar-title">Today's Schedule</h3>
-                    <div class="calendar-event-summary">
-                        <div class="event-count">${sampleEvents.length} events</div>
-                        <div class="event-time-range">09:00 AM - 04:30 PM</div>
-                    </div>
-                    
-                    <div class="calendar-events-list">
-                        ${renderEventsList(sampleEvents)}
+                    <div>
+                        <h3 class="calendar-sidebar-title">Today <span class="sidebar-sub">3 events</span></h3>
+                        <div class="calendar-events-list">
+                            ${renderTodayList()}
+                        </div>
                     </div>
 
                     <div class="calendar-filters">
-                        <h4 class="filter-title">Event Types</h4>
-                        <label class="checkbox-label">
-                            <input type="checkbox" class="checkbox" checked>
-                            <span>Meetings</span>
-                        </label>
-                        <label class="checkbox-label">
-                            <input type="checkbox" class="checkbox" checked>
-                            <span>Calls</span>
-                        </label>
-                        <label class="checkbox-label">
-                            <input type="checkbox" class="checkbox" checked>
-                            <span>Demos</span>
-                        </label>
-                        <label class="checkbox-label">
-                            <input type="checkbox" class="checkbox" checked>
-                            <span>Tasks</span>
-                        </label>
+                        <h4 class="filter-title">Tasks <span class="sidebar-sub">2 done today</span></h4>
+                        ${renderTasks()}
                     </div>
                 </div>
 
-                <!-- Right: Calendar View -->
+                <!-- Week grid -->
                 <div class="calendar-main">
-                    <div class="calendar-day-header">
-                        <div class="calendar-day-title">Monday, December 7</div>
-                        <div class="calendar-day-meta">4 events scheduled</div>
+                    <div class="week-head">
+                        <div class="week-head-cell"></div>
+                        ${DAYS.map(d => `
+                            <div class="week-head-cell ${d.today ? 'today' : ''}">
+                                <span class="day-num">${d.num}</span>${d.label}
+                            </div>
+                        `).join('')}
                     </div>
-
-                    <div class="calendar-timeline">
-                        ${renderTimeline(sampleEvents)}
+                    <div class="week-scroll">
+                        <div class="week-grid">
+                            <div class="week-gutter">
+                                ${HOURS.map(h => `<div class="gutter-cell"><span>${fmtHour(h)}</span></div>`).join('')}
+                            </div>
+                            ${DAYS.map((d, i) => renderDayColumn(i, d.today)).join('')}
+                        </div>
                     </div>
                 </div>
             </div>
@@ -98,79 +134,73 @@ export function render() {
     `;
 }
 
-function renderEventsList(events) {
-    return events.map(event => `
-        <div class="event-list-item" style="border-left-color: ${event.color}">
-            <div class="event-time">${event.time}</div>
+function fmtHour(h) {
+    const hour = Math.floor(h);
+    const minutes = Math.round((h - hour) * 60);
+    const ampm = hour >= 12 ? 'PM' : 'AM';
+    const hr12 = hour % 12 === 0 ? 12 : hour % 12;
+    return minutes ? `${hr12}:${String(minutes).padStart(2, '0')} ${ampm}` : `${hr12} ${ampm}`;
+}
+
+function renderTodayList() {
+    return mondayEvents.map(ev => `
+        <div class="event-list-item">
+            <div class="event-time">${ev.time}</div>
             <div class="event-details">
-                <div class="event-title">${event.title}</div>
-                <div class="event-meta">
-                    <span class="event-duration">${event.duration}</span>
-                    <span class="event-type">${event.type}</span>
-                </div>
+                <div class="event-title">${ev.title}</div>
+                <div class="event-meta"><span>${ev.meta}</span></div>
             </div>
         </div>
     `).join('');
 }
 
-function renderTimeline(events) {
-    const hours = [];
-    for (let i = 8; i <= 18; i++) {
-        const hour12 = i > 12 ? i - 12 : i;
-        const ampm = i >= 12 ? 'PM' : 'AM';
-        hours.push(`${hour12}:00 ${ampm}`);
-    }
-    
-    return `
-        <div class="timeline-grid">
-            <div class="timeline-hours">
-                ${hours.map(hour => `
-                    <div class="timeline-hour">
-                        <span class="hour-label">${hour}</span>
-                    </div>
-                `).join('')}
+function renderTasks() {
+    return taskGroups.map(group => `
+        <div class="task-group">
+            <div class="task-group-header">
+                <span class="task-dot" style="background: ${group.dot}"></span>
+                ${group.name}
+                <span class="task-count">${group.count}</span>
             </div>
-            <div class="timeline-events">
-                ${hours.map((hour, index) => `
-                    <div class="timeline-slot">
-                        ${renderEventInSlot(events, index + 8)}
-                    </div>
-                `).join('')}
-            </div>
+            ${group.items.map(item => `
+                <div class="task-item ${item.done ? 'done' : ''}" role="checkbox" aria-checked="${item.done}" tabindex="0">
+                    <span class="task-check"><svg viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg></span>
+                    <span class="task-label">${item.label}</span>
+                </div>
+            `).join('')}
         </div>
-    `;
+    `).join('');
 }
 
-function renderEventInSlot(events, hour) {
-    // Simple mapping - in real app, calculate actual time overlaps
-    const eventMapping = {
-        9: events[0],
-        11: events[1],
-        14: events[2],
-        15: events[3]
-    };
-    
-    const event = eventMapping[hour];
-    if (!event) return '';
-    
+function renderDayColumn(dayIndex, isToday) {
+    const events = weekEvents.filter(e => e.day === dayIndex);
     return `
-        <div class="timeline-event" style="background: ${event.color}15; border-left-color: ${event.color}">
-            <div class="timeline-event-time">${event.time}</div>
-            <div class="timeline-event-title">${event.title}</div>
-            <div class="timeline-event-duration">${event.duration}</div>
+        <div class="week-col ${isToday ? 'today-col' : ''}">
+            ${HOURS.map(h => `<div class="week-cell" data-hour="${h}"></div>`).join('')}
+            ${events.map(e => {
+                const top = GRID_TOP + (e.start - HOURS[0]) * ROW_H;
+                const height = (e.end - e.start) * ROW_H - 4;
+                return `
+                    <div class="week-event ev-${e.type}" style="top: ${top}px; height: ${height}px;">
+                        <span class="ev-title">${e.title}</span>
+                        <span class="ev-time">${fmtHour(e.start)} – ${fmtHour(e.end)}</span>
+                    </div>
+                `;
+            }).join('')}
         </div>
     `;
 }
 
 export function init() {
-    console.log('Calendar module initialized');
-    
-    // Event listeners for interactive features
-    const viewButtons = document.querySelectorAll('.calendar-views .filter-tab');
-    viewButtons.forEach(btn => {
-        btn.addEventListener('click', () => {
-            viewButtons.forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
+    // Toggle tasks on click / keyboard
+    document.querySelectorAll('.task-item').forEach(item => {
+        const toggle = () => {
+            item.classList.toggle('done');
+            item.setAttribute('aria-checked', item.classList.contains('done'));
+        };
+        item.addEventListener('click', toggle);
+        item.addEventListener('keydown', (e) => {
+            if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggle(); }
         });
     });
 }

@@ -1,143 +1,166 @@
-/* Table Styles */
+/* ============================================================
+   Ektazept ERP — data tables
+   ============================================================ */
 
 .table-container {
-    background: var(--color-surface);
-    border-radius: var(--radius-lg);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-l);
     overflow: hidden;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
 }
+
+.table-scroll { overflow-x: auto; }
 
 .data-table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 14px;
-}
-
-.data-table thead {
-    background: var(--color-canvas);
+    font-size: 13.5px;
+    min-width: 760px;
 }
 
 .data-table thead th {
-    padding: var(--space-lg) var(--space-xl);
+    padding: 10px 16px;
     text-align: left;
-    font-weight: 600;
-    color: var(--color-text-secondary);
-    font-size: 12px;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    border-bottom: 1px solid var(--color-border);
+    font-weight: 500;
+    color: var(--ink-3);
+    font-size: 12.5px;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface);
+    white-space: nowrap;
 }
 
 .data-table tbody td {
-    padding: var(--space-lg) var(--space-xl);
-    border-bottom: 1px solid var(--color-border);
-    color: var(--color-text-primary);
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--hairline);
+    color: var(--ink);
+    vertical-align: middle;
 }
 
-.data-table tbody tr:last-child td {
-    border-bottom: none;
+.data-table tbody tr:last-child td { border-bottom: none; }
+.data-table tbody tr:hover { background: var(--bg); }
+.data-table tbody tr:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+    background: var(--accent-soft);
 }
 
-.data-table tbody tr:hover {
-    background: var(--color-canvas);
+/* Mono cells for ids and figures */
+.mono {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
 }
 
 .checkbox {
-    width: 16px;
-    height: 16px;
-    border: 2px solid var(--color-border);
+    width: 15px; height: 15px;
+    border: 1.5px solid var(--line);
     border-radius: 4px;
     cursor: pointer;
-}
-
-.checkbox:checked {
-    background: var(--color-primary);
-    border-color: var(--color-primary);
+    accent-color: var(--accent);
 }
 
 .table-cell-with-avatar {
     display: flex;
     align-items: center;
-    gap: var(--space-md);
+    gap: 10px;
 }
 
 .table-avatar {
-    width: 36px;
-    height: 36px;
+    width: 30px; height: 30px;
     border-radius: 50%;
-    background: var(--color-primary-light);
-    color: var(--color-primary);
+    background: var(--accent-soft);
+    color: var(--accent-ink);
     display: flex;
     align-items: center;
     justify-content: center;
     font-weight: 600;
-    font-size: 13px;
+    font-size: 12px;
     flex-shrink: 0;
 }
 
 .table-primary {
     font-weight: 500;
-    color: var(--color-text-primary);
-    margin-bottom: 2px;
+    color: var(--ink);
 }
 
 .table-secondary {
-    font-size: 13px;
-    color: var(--color-text-secondary);
+    font-size: 12.5px;
+    color: var(--ink-3);
 }
 
 .table-value {
-    font-weight: 600;
-    color: var(--color-text-primary);
+    font-family: var(--mono);
+    font-weight: 500;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
 }
 
 .table-link {
-    color: var(--color-primary);
+    color: var(--accent);
     text-decoration: none;
+    font-weight: 500;
 }
-
-.table-link:hover {
-    text-decoration: underline;
-}
+.table-link:hover { text-decoration: underline; }
 
 .table-actions {
     display: flex;
     align-items: center;
-    gap: var(--space-xs);
+    gap: 2px;
+    justify-content: flex-end;
 }
 
 .icon-btn {
-    padding: var(--space-sm);
+    width: 30px; height: 30px;
+    padding: 0;
     background: none;
     border: none;
-    border-radius: var(--radius-sm);
-    color: var(--color-text-secondary);
+    border-radius: var(--radius-s);
+    color: var(--ink-3);
     cursor: pointer;
-    display: flex;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    transition: all 0.2s ease;
+    transition: background 0.15s var(--ease), color 0.15s var(--ease);
+}
+.icon-btn:hover { background: var(--raised); color: var(--ink); }
+.icon-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.icon-btn svg {
+    width: 15px; height: 15px;
+    stroke: currentColor; fill: none;
+    stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
 }
 
-.icon-btn:hover {
-    background: var(--color-canvas);
-    color: var(--color-text-primary);
+/* Status badges — quiet, semantic */
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+.status-badge::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: currentColor;
 }
 
-/* Responsive Table */
+.status-success { background: var(--positive-soft); color: var(--positive); }
+.status-info { background: var(--info-soft); color: var(--info); }
+.status-warning { background: var(--warning-soft); color: var(--warning); }
+.status-error { background: var(--negative-soft); color: var(--negative); }
+.status-neutral { background: var(--raised); color: var(--ink-2); }
+
+/* Responsive */
 @media (max-width: 1024px) {
-    .table-container {
-        overflow-x: auto;
-    }
-    
-    .data-table {
-        min-width: 900px;
-    }
+    .data-table { min-width: 900px; }
 }
 
 @media (max-width: 768px) {
     .data-table thead th,
-    .data-table tbody td {
-        padding: var(--space-md) var(--space-lg);
-    }
+    .data-table tbody td { padding: 8px 12px; }
 }
