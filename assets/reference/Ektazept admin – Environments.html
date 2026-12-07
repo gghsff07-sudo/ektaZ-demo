@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Ektazept admin – Environments</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f1f2ef;--pn:#fff;--ink:#1b2130;--i2:#566073;--i3:#7d8697;--ln:#dde0e4;--ac:#2b4acb;--as:#e6ebfb;--on:#fff;--e0:#17806a;--e1:#b26a00;--e2:#2b4acb;--e3:#7a5bc7;--ok:#12805c;--wn:#a05f00;--bd:#c0392b;--okb:#dff3ea;--wnb:#fbebcf;--bdb:#fbe0dc;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);font-family:"Instrument Sans",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1218;--pn:#161a22;--ink:#e7eaf1;--i2:#a4adbd;--i3:#7a8497;--ln:#272d38;--ac:#8aa0ff;--as:#1b2442;--on:#0f1218;--e0:#4fcfae;--e1:#f0b255;--e2:#8aa0ff;--e3:#b5a0f5;--ok:#4fd1a0;--wn:#f0b255;--bd:#ff8a7a;--okb:#12362b;--wnb:#3b2c10;--bdb:#43201c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1218;--pn:#161a22;--ink:#e7eaf1;--i2:#a4adbd;--i3:#7a8497;--ln:#272d38;--ac:#8aa0ff;--as:#1b2442;--on:#0f1218;--e0:#4fcfae;--e1:#f0b255;--e2:#8aa0ff;--e3:#b5a0f5;--ok:#4fd1a0;--wn:#f0b255;--bd:#ff8a7a;--okb:#12362b;--wnb:#3b2c10;--bdb:#43201c;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);overflow:hidden;font-size:14px;line-height:1.45}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px;border-radius:6px}
+code,.v{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12.5px}
+.app{display:grid;grid-template-columns:216px 1fr;height:100%}
+.side{background:var(--pn);border-right:1px solid var(--ln);display:flex;flex-direction:column;padding:18px 12px 12px;overflow:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px 20px;font-weight:700;font-size:17px;letter-spacing:-.02em}
+.brand svg{width:26px;height:26px}.brand small{font-weight:500;color:var(--i3);font-size:13px}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:9px 10px;border-radius:8px;color:var(--i2);font-weight:500}
+.nav button:hover{background:var(--bg)}
+.nav button[aria-current=page]{background:var(--as);color:var(--ac);font-weight:600}
+.nav svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.badge{margin-left:auto;font-size:11.5px;font-weight:700;background:var(--bd);color:var(--on);min-width:19px;height:19px;border-radius:10px;display:grid;place-items:center;padding:0 5px}
+.me{margin-top:auto;display:flex;gap:10px;align-items:center;padding:10px;border:1px solid var(--ln);border-radius:10px}
+.me small{display:block;color:var(--i3);font-size:12.5px}
+.av{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:12px;flex:none}
+.main{display:flex;flex-direction:column;min-height:0;min-width:0}
+.bar{display:flex;gap:12px;align-items:center;padding:12px 28px;background:var(--pn);border-bottom:1px solid var(--ln)}
+.search{flex:1;max-width:420px;display:flex;align-items:center;gap:10px;border:1px solid var(--ln);border-radius:8px;padding:0 10px;height:38px}
+.search:focus-within{border-color:var(--ac)}
+.search svg{width:16px;height:16px;stroke:var(--i3);fill:none;stroke-width:1.8}
+.search input{flex:1;border:0;outline:0;background:none;min-width:0}
+kbd{font:inherit;font-size:12px;color:var(--i3);border:1px solid var(--ln);padding:1px 6px;border-radius:5px}
+.lock{margin-left:auto;display:flex;align-items:center;gap:6px;color:var(--i2);font-size:13px}
+.lock svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8}
+.btn{background:var(--ac);color:var(--on);font-weight:600;padding:9px 16px;border-radius:8px}
+.btn.alt{background:var(--pn);color:var(--ink);border:1px solid var(--ln)}
+.btn.arm{background:var(--bd)}
+.form{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:12px 28px;background:var(--pn);border-bottom:1px solid var(--ln)}
+.form[hidden],[hidden]{display:none!important}
+.form input:not([type=checkbox]),.form select{height:38px;border:1px solid var(--ln);border-radius:8px;padding:0 10px;background:var(--bg);min-width:0}
+.form input:not([type=checkbox]){flex:1;min-width:150px}
+.form label{display:flex;align-items:center;gap:6px;color:var(--i2)}
+.content{flex:1;overflow:auto;padding:26px 28px 40px}
+h1{font-size:26px;letter-spacing:-.03em;font-weight:650}
+.sub{color:var(--i2);margin:4px 0 20px;max-width:62ch}
+.hd{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.hd+.sub{margin-top:8px}
+.tabs{display:flex;gap:4px;background:var(--bg);border:1px solid var(--ln);padding:3px;border-radius:9px;margin-left:auto}
+.tabs button{padding:5px 12px;border-radius:6px;font-weight:600;color:var(--i2)}
+.tabs button.on{background:var(--pn);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.panel{background:var(--pn);border:1px solid var(--ln);border-radius:12px;overflow:auto}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-weight:500;color:var(--i3);font-size:12.5px;padding:10px 14px;border-bottom:1px solid var(--ln);white-space:nowrap}
+th small{display:block;font-size:12px;color:var(--i3);font-weight:400}
+td{padding:9px 14px;border-bottom:1px solid var(--ln);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+.ec{display:inline-flex;align-items:center;gap:7px;font-weight:600}
+.ec::before{content:"";width:9px;height:9px;border-radius:2px;background:var(--ec)}
+.tag{display:inline-block;font-size:12.5px;font-weight:600;padding:2px 8px;border-radius:5px;white-space:nowrap}
+.ok{background:var(--okb);color:var(--ok)}.warn{background:var(--wnb);color:var(--wn)}.bad{background:var(--bdb);color:var(--bd)}.idle{background:var(--ln);color:var(--i2)}.acc{background:var(--as);color:var(--ac)}
+.cell{display:flex;align-items:center;gap:8px;width:100%;min-width:120px;padding:7px 10px;border:1px solid var(--ln);border-radius:8px;text-align:left}
+.cell:hover{border-color:var(--ac)}.cell .g{font-size:11px}
+.s-ok .g{color:var(--ok)}.s-warn{background:var(--wnb)}.s-warn .g{color:var(--wn)}.s-bad{background:var(--bdb)}.s-bad .g{color:var(--bd)}.s-off{color:var(--i3);border-style:dashed}
+.legend{display:flex;gap:18px;flex-wrap:wrap;color:var(--i2);font-size:13px;margin-top:12px}
+.att{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.att>b{margin-right:6px}
+.att button{border:1px solid var(--ln);background:var(--pn);border-radius:8px;padding:5px 10px;font-weight:500}
+.att button:hover{border-color:var(--ac)}
+.lk{color:var(--ac);font-weight:600;padding:4px 8px;border-radius:6px}.lk.del{color:var(--i3)}.lk.del:hover{color:var(--bd)}
+.act{text-align:right;white-space:nowrap}
+.mask{letter-spacing:.1em;color:var(--i3)}
+.who{display:flex;align-items:center;gap:10px;font-weight:600}
+.c{text-align:center}
+.tg{width:26px;height:26px;border:1.5px solid var(--ln);border-radius:6px;display:inline-grid;place-items:center;font-weight:700;color:var(--on)}
+.tg[aria-pressed=true]{background:var(--ac);border-color:var(--ac)}
+.empty{padding:28px;text-align:center;color:var(--i2)}
+.dr{position:fixed;top:0;right:0;bottom:0;width:min(380px,100%);background:var(--pn);border-left:1px solid var(--ln);padding:calc(18px + env(safe-area-inset-top,0px)) 20px calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(100%);visibility:hidden;transition:transform .2s,visibility .2s;z-index:5;overflow:auto;box-shadow:-18px 0 40px -28px rgba(0,0,0,.5)}
+.dr.open{transform:none;visibility:visible}
+.drh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.drh h2{font-size:21px;letter-spacing:-.02em;margin-bottom:4px}
+.drh button{width:32px;height:32px;border-radius:8px;border:1px solid var(--ln)}
+.f{display:grid;grid-template-columns:92px 1fr;gap:8px 12px;margin:20px 0}.f dt{color:var(--i3)}.f dd{margin:0}
+.acts{display:grid;gap:8px}.acts .btn{text-align:center}
+.note{color:var(--i2);margin-bottom:12px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:8px;font-weight:500;z-index:9;max-width:90vw}
+@media (max-width:820px){.app{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}.side{flex-direction:row;padding:8px;border-right:0;border-bottom:1px solid var(--ln)}.brand,.me{display:none}.nav{flex-direction:row;overflow-x:auto}.nav button{white-space:nowrap}.bar,.form{padding:10px 16px}.content{padding:18px 16px 40px}kbd,.lock span{display:none}.tabs{margin-left:0}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="side" aria-label="Main navigation">
+  <div class="brand"><svg viewBox="0 0 26 26" aria-hidden="true"><rect x="2" y="2" width="10" height="10" rx="2.5" style="fill:var(--e0)"/><rect x="14" y="2" width="10" height="10" rx="2.5" style="fill:var(--e1)"/><rect x="2" y="14" width="10" height="10" rx="2.5" style="fill:var(--e2)"/><rect x="14" y="14" width="10" height="10" rx="2.5" style="fill:var(--e3)"/></svg>Ektazept <small>Admin</small></div>
+  <nav class="nav" id="nav">
+    <button data-v="env" aria-current="page"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>Environments<span class="badge" id="badge"></span></button>
+    <button data-v="dep"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg>Deployments</button>
+    <button data-v="cfg"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Config and secrets</button>
+    <button data-v="acc"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/></svg>Access</button>
+  </nav>
+  <div class="me"><span class="av" style="background:var(--ac)">HS</span><div><b>Hasitha</b><small>Owner</small></div></div>
+</aside>
+
+<div class="main">
+  <header class="bar">
+    <label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="Search this page" aria-label="Search this page"><kbd>⌘ K</kbd></label>
+    <span class="lock"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Admin only</span></span>
+    <button class="btn" id="primary" type="button">Deploy</button>
+  </header>
+  <form class="form" id="dform" hidden>
+    <select name="fs" aria-label="System"></select><select name="fe" aria-label="Environment"></select>
+    <input name="fv" placeholder="Version, for example 3.8.1" required aria-label="Version">
+    <button class="btn" id="dgo">Start deployment</button>
+  </form>
+
+  <div class="content">
+    <section class="view" id="v-env">
+      <h1>Environments</h1>
+      <p class="sub">What is running in every environment, side by side. Select a cell to deploy, promote or roll back.</p>
+      <div class="att" id="att"></div>
+      <div class="panel"><table id="mx"></table></div>
+      <div class="legend"><span>● Healthy</span><span>▲ Degraded</span><span>✕ Failing</span><span>○ Not deployed</span></div>
+    </section>
+
+    <section class="view" id="v-dep" hidden>
+      <div class="hd"><h1>Deployments</h1><div class="tabs" id="ftabs"></div></div>
+      <p class="sub">Every release across all environments, newest first.</p>
+      <div class="panel"><table><thead><tr><th>When</th><th>System</th><th>Environment</th><th>Version</th><th>Type</th><th>By</th><th>Result</th></tr></thead><tbody id="dbody"></tbody></table></div>
+    </section>
+
+    <section class="view" id="v-cfg" hidden>
+      <div class="hd"><h1>Config and secrets</h1><div class="tabs" id="ctabs"></div></div>
+      <p class="sub">Variables for one environment at a time. Secrets stay masked until you reveal them.</p>
+      <div class="panel">
+        <form class="form" id="cform" hidden>
+          <input name="k" placeholder="VARIABLE_NAME" required aria-label="Variable name"><input name="v" placeholder="Value" required aria-label="Value">
+          <label><input type="checkbox" name="s"> Secret</label><button class="btn">Save variable</button>
+        </form>
+        <table><thead><tr><th>Variable</th><th>Value</th><th>Type</th><th></th></tr></thead><tbody id="cbody"></tbody></table>
+      </div>
+    </section>
+
+    <section class="view" id="v-acc" hidden>
+      <h1>Access</h1>
+      <p class="sub">Who can reach each environment. Select a box to grant or remove access.</p>
+      <div class="panel">
+        <form class="form" id="aform" hidden>
+          <input name="n" placeholder="Full name" required aria-label="Full name">
+          <select name="r" aria-label="Role"><option>Operator</option><option>Viewer</option></select><button class="btn">Send invite</button>
+        </form>
+        <table id="atable"></table>
+      </div>
+    </section>
+  </div>
+</div>
+</div>
+<aside class="dr" id="dr" aria-label="Environment details"></aside>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const E=['Development','Staging','Production','Recovery'],me='Hasitha Sandakelum';
+const G={ok:['●','Healthy'],warn:['▲','Degraded'],bad:['✕','Failing'],off:['○','Not deployed']};
+const ec=j=>`<span class="ec" style="--ec:var(--e${j})">${E[j]}</span>`;
+const hue=n=>['#2b4acb','#17806a','#7a5bc7','#b26a00'][[...n].reduce((h,c)=>(h*31+c.charCodeAt(0))%4,0)];
+const av=n=>`<span class="av" style="background:${hue(n)}">${esc(n.split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase())}</span>`;
+const nv=v=>(v.match(/\d+/g)||[]).map(Number),cmp=(a,b)=>{a=nv(a);b=nv(b);for(let i=0;i<Math.max(a.length,b.length);i++){const d=(a[i]||0)-(b[i]||0);if(d)return d}return 0};
+const prev=v=>{const m=v.match(/^(\d+)\.(\d+)\.(\d+)/);if(!m)return null;const[,a,b,c]=m.map(Number);return c>0?`${a}.${b}.${c-1}`:b>0?`${a}.${b-1}.9`:null};
+const sha=(s,v)=>{let h=0;for(const c of s+v)h=(h*31+c.charCodeAt(0))>>>0;return h.toString(16).padStart(8,'0').slice(0,7)};
+
+const S=[['api-gateway','Platform',[['3.8.0','ok'],['3.7.2','ok'],['3.7.2','ok'],['3.7.1','warn']]],
+['auth-service','Identity',[['2.4.0','ok'],['2.4.0','ok'],['2.3.5','ok'],['2.3.5','ok']]],
+['billing','Payments',[['1.19.0','warn'],['1.18.4','bad'],['1.18.3','ok'],['1.18.3','ok']]],
+['web-app','Web',[['5.2.0-rc1','ok'],['5.1.9','ok'],['5.1.9','ok'],['—','off']]],
+['job-queue','Platform',[['0.9.4','ok'],['0.9.4','ok'],['0.9.4','ok'],['0.9.4','ok']]],
+['notifications','Messaging',[['1.2.0','ok'],['1.1.8','ok'],['1.1.8','warn'],['—','off']]]];
+const L=[{s:'billing',e:1,v:'1.18.4',k:'Deploy',by:'Kasun Silva',w:'38 min ago',r:'bad'},
+{s:'api-gateway',e:1,v:'3.7.2',k:'Promote',by:'Dana Lee',w:'2 hours ago',r:'ok'},
+{s:'auth-service',e:1,v:'2.4.0',k:'Deploy',by:'Kasun Silva',w:'3 hours ago',r:'ok'},
+{s:'notifications',e:2,v:'1.1.8',k:'Deploy',by:'Kasun Silva',w:'Yesterday',r:'ok'},
+{s:'web-app',e:2,v:'5.1.9',k:'Promote',by:me,w:'Yesterday',r:'ok'},
+{s:'api-gateway',e:3,v:'3.7.1',k:'Deploy',by:'Dana Lee',w:'2 days ago',r:'ok'},
+{s:'job-queue',e:2,v:'0.9.4',k:'Rollback',by:'Kasun Silva',w:'3 days ago',r:'ok'}];
+const V=[['LOG_LEVEL','debug',0,0],['DATABASE_URL','postgres://app@db.dev.internal/app',1,0],['STRIPE_KEY','sk_test_example0001',1,0],
+['LOG_LEVEL','info',0,1],['DATABASE_URL','postgres://app@db.stg.internal/app',1,1],['FEATURE_NEW_CHECKOUT','true',0,1],
+['LOG_LEVEL','warn',0,2],['DATABASE_URL','postgres://app@db.prod.internal/app',1,2],['STRIPE_KEY','sk_live_example0002',1,2],['RATE_LIMIT_PER_MIN','1200',0,2],
+['DATABASE_URL','postgres://app@db.dr.internal/app',1,3],['READ_ONLY','true',0,3]];
+const A=[['Hasitha Sandakelum','Owner',[1,1,1,1],1],['Kasun Silva','Operator',[1,1,1,0],1],['Dana Lee','Operator',[1,1,0,0],1],['Nimal Perera','Viewer',[1,1,1,0],1],['Ravi Menon','Viewer',[0,0,1,0],0]];
+
+let view='env',term='',ftab=-1,ctab=2,dr=null,armed=null,was=null,fArm=null;const rev=new Set();
+const arm=k=>{if(was===k)return true;armed=k;return false};
+const log=(s,e,v,k)=>L.unshift({s,e,v,k,by:me,w:'Just now',r:'ok'});
+let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3200)};
+const drift=c=>{const p=c[2];if(p[1]==='off')return['idle','Not live'];
+ if(c[1][1]!=='off'&&cmp(c[1][0],p[0])>0)return['warn','Staging ahead'];
+ if(c[0][1]!=='off'&&cmp(c[0][0],p[0])>0)return['idle','Development ahead'];
+ if(c[3][1]!=='off'&&cmp(c[3][0],p[0])<0)return['warn','Recovery behind'];
+ return['ok','In sync']};
+const attn=()=>{const a=[];S.forEach((r,i)=>r[2].forEach((c,j)=>(c[1]==='warn'||c[1]==='bad')&&a.push([i,j])));return a};
+
+function rEnv(){
+ const rows=S.map((r,i)=>[r,i]).filter(([r])=>(r[0]+r[1]).toLowerCase().includes(term)),a=attn();
+ $('#att').innerHTML=a.length?`<b>${a.length} need attention</b>`+a.map(([i,j])=>`<button data-c="${i},${j}">${G[S[i][2][j][1]][0]} ${S[i][0]} in ${E[j]}</button>`).join(''):'<b>Everything is healthy.</b>';
+ $('#mx').innerHTML=`<thead><tr><th>System</th>${E.map((e,j)=>{const live=S.filter(r=>r[2][j][1]!=='off');return`<th>${ec(j)}<small>${live.filter(r=>r[2][j][1]==='ok').length} of ${live.length} healthy</small></th>`}).join('')}<th>Drift</th></tr></thead><tbody>${
+ rows.map(([r,i])=>{const d=drift(r[2]);return`<tr><td><b>${r[0]}</b><small style="display:block;color:var(--i3)">${r[1]} team</small></td>${r[2].map((c,j)=>`<td><button class="cell s-${c[1]}" data-c="${i},${j}" aria-label="${r[0]}, ${E[j]}: ${G[c[1]][1]}, ${c[0]}"><span class="g" aria-hidden="true">${G[c[1]][0]}</span><span class="v">${esc(c[0])}</span></button></td>`).join('')}<td><span class="tag ${d[0]}">${d[1]}</span></td></tr>`}).join('')||'<tr><td colspan="6" class="empty">No systems match. Clear the search to see all.</td></tr>'}</tbody>`;
+}
+function rDep(){
+ $('#ftabs').innerHTML=['All',...E].map((n,k)=>`<button class="${k-1===ftab?'on':''}" data-ft="${k-1}">${n}</button>`).join('');
+ const rows=L.filter(x=>(ftab<0||x.e===ftab)&&(x.s+x.by).toLowerCase().includes(term));
+ $('#dbody').innerHTML=rows.map(x=>`<tr><td>${x.w}</td><td><b>${x.s}</b></td><td>${ec(x.e)}</td><td><code>${esc(x.v)}</code></td><td>${x.k}</td><td>${x.by}</td><td><span class="tag ${x.r}">${x.r==='ok'?'Succeeded':'Failed'}</span></td></tr>`).join('')||'<tr><td colspan="7" class="empty">No deployments match. Choose All or clear the search.</td></tr>';
+}
+function rCfg(){
+ $('#ctabs').innerHTML=E.map((n,j)=>`<button class="${j===ctab?'on':''}" data-ct="${j}">${n}</button>`).join('');
+ const rows=V.map((x,i)=>[x,i]).filter(([x])=>x[3]===ctab&&x[0].toLowerCase().includes(term));
+ $('#cbody').innerHTML=rows.map(([x,i])=>`<tr><td><code>${esc(x[0])}</code></td><td>${x[2]&&!rev.has(i)?'<code class="mask">••••••••••</code>':`<code>${esc(x[1])}</code>`}</td><td><span class="tag ${x[2]?'warn':'idle'}">${x[2]?'Secret':'Plain'}</span></td><td class="act">${x[2]?`<button class="lk" data-rev="${i}">${rev.has(i)?'Hide':'Reveal'}</button>`:''}<button class="lk del" data-rm="${i}">${armed==='rm'+i?'Confirm remove':'Remove'}</button></td></tr>`).join('')||'<tr><td colspan="4" class="empty">No variables here yet. Select Add variable to create one.</td></tr>';
+}
+function rAcc(){
+ const rows=A.map((a,i)=>[a,i]).filter(([a])=>a[0].toLowerCase().includes(term));
+ $('#atable').innerHTML=`<thead><tr><th>Admin</th><th>Role</th>${E.map(e=>`<th class="c">${e}</th>`).join('')}<th>Sign-in</th></tr></thead><tbody>${rows.map(([a,i])=>`<tr><td><div class="who">${av(a[0])}${esc(a[0])}</div></td><td><span class="tag ${a[1]==='Owner'?'acc':'idle'}">${a[1]}</span></td>${a[2].map((on,j)=>`<td class="c"><button class="tg" aria-pressed="${!!on}" data-tg="${i},${j}" aria-label="${esc(a[0])}, ${E[j]} access"><span aria-hidden="true">${on?'✓':''}</span></button></td>`).join('')}<td><span class="tag ${a[3]?'ok':'warn'}">${a[3]?'Two-step on':'Two-step off'}</span></td></tr>`).join('')||'<tr><td colspan="7" class="empty">No admins match the search.</td></tr>'}</tbody>`;
+}
+function rDr(){
+ const el=$('#dr');if(!dr){el.classList.remove('open');return}
+ const[i,j]=dr,r=S[i],c=r[2][j],off=c[1]==='off',nx=j<3&&E[j+1],pv=!off&&prev(c[0]),last=L.find(x=>x.s===r[0]&&x.e===j);
+ el.innerHTML=`<div class="drh"><div><h2>${r[0]}</h2>${ec(j)}</div><button id="x" aria-label="Close details">✕</button></div>
+ <dl class="f"><dt>Status</dt><dd>${G[c[1]][0]} ${G[c[1]][1]}</dd><dt>Version</dt><dd><code>${esc(c[0])}</code></dd><dt>Commit</dt><dd><code>${off?'—':sha(r[0],c[0])}</code></dd><dt>Owner</dt><dd>${r[1]} team</dd><dt>Last change</dt><dd>${last?last.w:'Over a week ago'}</dd></dl>
+ <div class="acts">${off?`<p class="note">Nothing is deployed here yet.</p><button class="btn" data-do="first">Deploy first release</button>`:
+ (nx&&S[i][2][j+1][0]!==c[0]?`<button class="btn ${armed==='pr'?'arm':''}" data-do="promote">${armed==='pr'?'Confirm promote':`Promote ${esc(c[0])} to ${nx}`}</button>`:'')+
+ `<button class="btn alt" data-do="restart">Restart</button>`+(pv?`<button class="btn alt ${armed==='rb'?'arm':''}" data-do="rollback">${armed==='rb'?'Confirm roll back':`Roll back to ${pv}`}</button>`:'')}</div>`;
+ el.classList.add('open');
+}
+const badge=()=>{const n=attn().length,b=$('#badge');b.textContent=n;b.hidden=!n};
+const render=()=>{({env:rEnv,dep:rDep,cfg:rCfg,acc:rAcc})[view]();rDr();badge()};
+
+document.querySelector('.content').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;was=armed;armed=null;
+ if(d.c){dr=d.c.split(',').map(Number);render();$('#x').focus();return}
+ if(d.ft!==undefined)ftab=+d.ft;
+ else if(d.ct!==undefined)ctab=+d.ct;
+ else if(d.rev!==undefined)rev.has(+d.rev)?rev.delete(+d.rev):rev.add(+d.rev);
+ else if(d.rm!==undefined){if(arm('rm'+d.rm)){V.splice(+d.rm,1);rev.clear()}}
+ else if(d.tg){const[i,j]=d.tg.split(',').map(Number);if(A[i][1]==='Owner')toast('Owners always have access to every environment.');else A[i][2][j]=A[i][2][j]?0:1}
+ render()});
+$('#dr').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;was=armed;armed=null;
+ if(b.id==='x'){dr=null;rDr();return}
+ const k=b.dataset.do,[i,j]=dr,r=S[i],c=r[2][j];
+ if(k==='first'){dr=null;openForm(i,j);render();return}
+ if(k==='promote'){const n=j+1;if(n===2&&!arm('pr')){}else{r[2][n]=[c[0],'ok'];log(r[0],n,c[0],'Promote');toast(`${r[0]} ${c[0]} promoted to ${E[n]}`)}}
+ else if(k==='rollback'){if(arm('rb')){const p=prev(c[0]);r[2][j]=[p,'ok'];log(r[0],j,p,'Rollback');toast(`${r[0]} rolled back to ${p} in ${E[j]}`)}}
+ else if(k==='restart'){log(r[0],j,c[0],'Restart');toast(`Restart started for ${r[0]} in ${E[j]}`)}
+ render();const f=$('#dr').querySelector(`[data-do="${k}"]`);f&&f.focus()});
+document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('#q').focus()}if(e.key==='Escape'&&dr){dr=null;rDr()}});
+
+const dform=$('#dform');
+dform.fs.innerHTML=S.map((r,i)=>`<option value="${i}">${r[0]}</option>`).join('');dform.fe.innerHTML=E.map((n,j)=>`<option value="${j}">${n}</option>`).join('');
+function openForm(i,j){dform.hidden=false;if(i!==undefined){dform.fs.value=i;dform.fe.value=j}dform.fv.focus()}
+const resetArm=()=>{fArm=null;$('#dgo').textContent='Start deployment'};
+dform.addEventListener('input',resetArm);dform.addEventListener('change',resetArm);
+dform.addEventListener('submit',e=>{e.preventDefault();const i=+dform.fs.value,j=+dform.fe.value,v=dform.fv.value.trim();if(!v)return;
+ const key=i+'-'+j+'-'+v;if(j===2&&fArm!==key){fArm=key;$('#dgo').textContent='Confirm production deploy';return}
+ S[i][2][j]=[v,'ok'];log(S[i][0],j,v,'Deploy');toast(`${S[i][0]} ${v} deployed to ${E[j]}`);dform.reset();dform.hidden=true;resetArm();render()});
+$('#cform').addEventListener('submit',e=>{e.preventDefault();const f=e.target;V.push([f.k.value.trim(),f.v.value.trim(),f.s.checked?1:0,ctab]);f.reset();f.hidden=true;render()});
+$('#aform').addEventListener('submit',e=>{e.preventDefault();const f=e.target;A.push([f.n.value.trim(),f.r.value,[1,0,0,0],0]);f.reset();f.hidden=true;toast('Invite sent. Development access is on by default.');render()});
+
+const tog=s=>{const f=$(s);f.hidden=!f.hidden;if(!f.hidden)f.querySelector('input').focus()};
+const PL={env:'Deploy',dep:'Deploy',cfg:'Add variable',acc:'Invite admin'};
+$('#primary').addEventListener('click',()=>{if(view==='env'||view==='dep')openForm();else tog(view==='cfg'?'#cform':'#aform')});
+function show(v){view=v;term='';dr=null;armed=null;$('#q').value='';
+ ['dform','cform','aform'].forEach(id=>$('#'+id).hidden=true);
+ document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);
+ document.querySelectorAll('#nav button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+ $('#primary').textContent=PL[v];document.title='Ektazept admin – '+$('#v-'+v+' h1').textContent;render()}
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)});
+$('#q').addEventListener('input',e=>{term=e.target.value.toLowerCase();render()});
+show('env');
+</script>
+</body>
+</html>

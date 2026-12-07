@@ -1,0 +1,54 @@
+Folder PATH listing for volume Windows
+Volume serial number is A446-643A
+C:.
+|   ektazept-erp.html
+|   FOLDER_STRUCTURE.md
+|   PROJECT_COMPLETE.md
+|   TREE_STRUCTURE.txt
+|   
++---.vscode
+|       settings.json
+|       
++---archive
+|       erp.txt
+|       
++---assets
+|   +---images
+|   |       logo1 tp.png
+|   |       ref1.jpg
+|   |       ref2.jpg
+|   |       
+|   \---reference
+|           dashboard-v3.html
+|           Ektazept admin – Environments.html
+|           
++---css
+|       calendar.css
+|       employees.css
+|       modules.css
+|       orders.css
+|       projects.css
+|       table.css
+|       
++---docs
+|       design.skill.md
+|       DEVELOPMENT_CHECKLIST.md
+|       erp plan.md
+|       INDEX.md
+|       PROJECT_SUMMARY.md
+|       QUICKSTART.md
+|       README.md
+|       START_HERE.md
+|       
+\---js
+    |   app.js
+    |   
+    \---modules
+            calendar.js
+            crm.js
+            dashboard.js
+            employees.js
+            invoices.js
+            orders.js
+            projects.js
+            
