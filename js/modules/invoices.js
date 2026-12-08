@@ -23,6 +23,14 @@ function fmtDate(iso) {
     return new Date(iso + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 }
 
+function currencySymbol(currency) {
+    return String(currency || 'USD ($)').match(/\((.+)\)/)?.[1] || '$';
+}
+
+function fmtMoney(n, cur = '$') {
+    return `${cur}${Number(n).toLocaleString(undefined, { minimumFractionDigits: 2 })}`;
+}
+
 export function render() {
     const invoices = Storage.load('invoices');
     const paid = invoices.filter(i => i.status === 'Paid');
@@ -262,43 +270,93 @@ function viewInvoice(id) {
     if (!inv) return;
     const subtotal = itemsSubtotal(inv.items);
     const tax = taxAmount(subtotal, inv.taxPct);
+    // Compute from line items so the document is always internally consistent
+    // (falls back to the stored amount for itemless invoices)
+    const total = (inv.items || []).length ? subtotal + tax : Number(inv.amount);
+    const profile = Storage.load('companyProfile');
+    const customer = Storage.load('customers').find(c => c.name === inv.customer);
+    const cur = currencySymbol(profile.currency);
 
     Modal.detail({
         title: `Invoice ${inv.id}`,
         wide: true,
         content: `
             <div class="print-area">
-                <div class="detail-grid">
-                    <div class="detail-item"><div class="di-label">Issued</div><div class="di-value mono">${fmtDate(inv.date)}</div></div>
-                    <div class="detail-item"><div class="di-label">Due</div><div class="di-value mono">${fmtDate(inv.dueDate)}</div></div>
-                    <div class="detail-item"><div class="di-label">Customer</div><div class="di-value">${esc(inv.customer)}</div></div>
-                    <div class="detail-item"><div class="di-label">Status</div><div class="di-value"><span class="status-badge status-${STATUS_COLORS[inv.status]}">${inv.status}</span></div></div>
-                </div>
-                <h3>Line items</h3>
-                <div class="table-container">
-                    <div class="table-scroll">
-                        <table class="data-table">
-                            <thead><tr><th>Description</th><th>Qty</th><th>Unit price</th><th>Amount</th></tr></thead>
-                            <tbody>
-                                ${(inv.items || []).map(it => `
-                                    <tr>
-                                        <td>${esc(it.description)}</td>
-                                        <td class="mono">${it.qty}</td>
-                                        <td class="mono">$${Number(it.price).toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
-                                        <td class="table-value">$${(it.qty * it.price).toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
-                                    </tr>
-                                `).join('')}
-                            </tbody>
-                        </table>
+                <div class="invoice-doc" id="invoiceDoc" data-status="${esc(inv.status)}">
+                    <header class="inv-head">
+                        <div class="inv-head-left">
+                            <div class="inv-title">INVOICE</div>
+                            <div class="inv-meta">
+                                <div class="inv-meta-row"><span class="inv-meta-label">No.</span><span class="inv-meta-value mono">${esc(inv.id)}</span></div>
+                                <div class="inv-meta-row"><span class="inv-meta-label">Issued</span><span class="inv-meta-value mono">${fmtDate(inv.date)}, ${new Date(inv.date + 'T00:00:00').getFullYear()}</span></div>
+                                <div class="inv-meta-row"><span class="inv-meta-label">Due</span><span class="inv-meta-value mono">${fmtDate(inv.dueDate)}, ${new Date(inv.dueDate + 'T00:00:00').getFullYear()}</span></div>
+                            </div>
+                            <div class="inv-status"><span class="inv-status-dot"></span>${esc(inv.status)}</div>
+                        </div>
+                        <div class="inv-head-right">
+                            <div class="inv-from-name">${esc(profile.name)}</div>
+                            <div class="inv-from-lines">
+                                ${esc(profile.domain)}<br>
+                                ${esc(profile.billingEmail)}
+                            </div>
+                        </div>
+                    </header>
+
+                    <div class="inv-bill-to">
+                        <div class="inv-bill-label">BILLED TO</div>
+                        <div class="inv-bill-name">${esc(inv.customer)}</div>
+                        ${customer?.contact ? `<div class="inv-bill-lines">${esc(customer.contact)}</div>` : ''}
+                        ${customer?.address ? `<div class="inv-bill-lines">${esc(customer.address)}</div>` : ''}
+                        ${customer?.phone ? `<div class="inv-bill-lines mono">${esc(customer.phone)}</div>` : ''}
+                        ${customer?.email ? `<div class="inv-bill-lines mono">${esc(customer.email)}</div>` : ''}
                     </div>
+
+                    <table class="inv-table">
+                        <thead>
+                            <tr>
+                                <th class="inv-col-desc">Description</th>
+                                <th class="inv-col-qty">Qty</th>
+                                <th class="inv-col-price">Unit price</th>
+                                <th class="inv-col-amt">Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${(inv.items || []).map(it => `
+                                <tr>
+                                    <td class="inv-col-desc">${esc(it.description)}</td>
+                                    <td class="inv-col-qty mono">${it.qty}</td>
+                                    <td class="inv-col-price mono">${fmtMoney(it.price, cur)}</td>
+                                    <td class="inv-col-amt mono">${fmtMoney(it.qty * it.price, cur)}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+
+                    <div class="inv-totals">
+                        <div class="inv-totals-inner">
+                            <div class="inv-totals-row"><span>Subtotal</span><span class="mono">${fmtMoney(subtotal, cur)}</span></div>
+                            <div class="inv-totals-row"><span>Tax (${inv.taxPct || 0}%)</span><span class="mono">${fmtMoney(tax, cur)}</span></div>
+                            <div class="inv-totals-row inv-totals-final"><span>TOTAL</span><span class="mono">${fmtMoney(total, cur)}</span></div>
+                        </div>
+                    </div>
+
+                    ${inv.notes ? `
+                    <div class="inv-notes">
+                        <div class="inv-notes-label">NOTES</div>
+                        <p>${esc(inv.notes)}</p>
+                    </div>` : ''}
+
+                    <footer class="inv-foot">
+                        <div class="inv-sign">
+                            <div class="inv-sign-script">Ektazept</div>
+                            <div class="inv-sign-rule"></div>
+                            <div class="inv-sign-caption">Authorized signature</div>
+                        </div>
+                        <div class="inv-thanks">Thank you for your business.</div>
+                    </footer>
+
+                    <div class="inv-stripe"><span>EKTAZEPT · ${esc((profile.tagline || '').toUpperCase())}</span></div>
                 </div>
-                <h3>Totals</h3>
-                <div class="detail-list">
-                    <div class="detail-row"><span class="dr-label">Subtotal</span><span class="dr-value mono">$${subtotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span></div>
-                    <div class="detail-row"><span class="dr-label">Tax (${inv.taxPct || 0}%)</span><span class="dr-value mono">$${tax.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span></div>
-                    <div class="detail-row"><span class="dr-label"><strong>Total</strong></span><span class="dr-value mono">$${Number(inv.amount).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span></div>
-                </div>
-                ${inv.notes ? `<h3>Notes</h3><p>${esc(inv.notes)}</p>` : ''}
             </div>
         `,
         actions: [
