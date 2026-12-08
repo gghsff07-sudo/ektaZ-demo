@@ -155,12 +155,25 @@
 .status-error { background: var(--negative-soft); color: var(--negative); }
 .status-neutral { background: var(--raised); color: var(--ink-2); }
 
+/* Tables inside modals: fit the dialog width — never force the 760px page-level
+   minimum (fixes inline horizontal scrollbars in detail/form modals). */
+.modal .data-table { min-width: 0; width: 100%; }
+.modal .data-table thead th,
+.modal .data-table tbody td { padding: 9px 12px; white-space: normal; }
+.modal .data-table thead th { white-space: nowrap; }
+
 /* Responsive */
 @media (max-width: 1024px) {
     .data-table { min-width: 900px; }
+    /* wide tablets still fit modal tables to the dialog */
+    .modal .data-table { min-width: 0; }
 }
 
 @media (max-width: 768px) {
     .data-table thead th,
     .data-table tbody td { padding: 8px 12px; }
+    /* phone modals: tighter cells so 4-column tables fit without inline scroll */
+    .modal .data-table { font-size: 12.5px; }
+    .modal .data-table thead th,
+    .modal .data-table tbody td { padding: 8px; }
 }
