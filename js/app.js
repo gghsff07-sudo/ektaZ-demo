@@ -1,4 +1,7 @@
 // Ektazept ERP — main application controller
+import CommandPalette from './components/command-palette.js';
+import Notifications from './components/notifications.js';
+
 class ERPApp {
     constructor() {
         this.currentModule = 'dashboard';
@@ -10,6 +13,9 @@ class ERPApp {
         this.setupNavigation();
         this.setupKeyboardShortcuts();
         this.setupMobileMenu();
+        CommandPalette.mount();
+        Notifications.mount();
+        document.getElementById('navSearchBtn')?.addEventListener('click', () => CommandPalette.open());
         // Long sidebar (27 modules) can restore a stale scroll offset — start at top
         document.querySelector('.sidebar-nav')?.scrollTo(0, 0);
         this.loadModule('dashboard');
@@ -81,6 +87,7 @@ class ERPApp {
 
             this.modules[moduleName] = module;
             this.currentModule = moduleName;
+            Notifications.refresh();
 
             if (module.render) {
                 // 3. Render the real content, then let the DOM settle before
@@ -285,10 +292,15 @@ class ERPApp {
 
     setupKeyboardShortcuts() {
         document.addEventListener('keydown', (e) => {
-            // Ctrl+K for search
-            if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+            // Ctrl+K / Cmd+K toggles the command palette
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
                 e.preventDefault();
-                document.querySelector('.search-input')?.focus();
+                CommandPalette.toggle();
+            }
+            // "/" opens the palette too (when not typing in a field)
+            if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) {
+                e.preventDefault();
+                CommandPalette.open();
             }
         });
     }

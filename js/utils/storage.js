@@ -196,6 +196,15 @@ const SEEDS = {
         { id: 'DEP-005', name: 'Human Resources', head: 'Emily Davis', people: 5, budget: 90000 },
         { id: 'DEP-006', name: 'Finance', head: 'Lisa Anderson', people: 6, budget: 110000 },
     ],
+    // Company profile — single object (not an array); Organization module edits it
+    companyProfile: {
+        name: 'Ektazept, Inc.',
+        tagline: 'est. 2021 · Portland, OR',
+        domain: 'ektazept.io',
+        billingEmail: 'billing@ektazept.io',
+        currency: 'USD ($)',
+        fiscalYear: 'Jan 1 – Dec 31',
+    },
     locations: [
         { id: 'LOC-001', name: 'HQ — Portland', address: '1200 SW Market St, Portland, OR', people: 71, isPrimary: true },
         { id: 'LOC-002', name: 'Austin office', address: '3300 Congress Ave, Austin, TX', people: 20, isPrimary: false },

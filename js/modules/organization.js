@@ -8,6 +8,7 @@ export function render() {
     const departments = Storage.load('departments');
     const locations = Storage.load('locations');
     const employees = Storage.load('employees');
+    const profile = Storage.load('companyProfile');
 
     return `
         <div class="page-header">
@@ -38,16 +39,16 @@ export function render() {
                     <div class="table-cell-with-avatar" style="margin-bottom:16px;">
                         <img src="assets/images/favicon.png" alt="Ektazept logo" style="width:48px;height:48px;border-radius:var(--radius-m);">
                         <div>
-                            <div style="font-weight:600;font-size:15px;">Ektazept, Inc.</div>
-                            <div style="color:var(--ink-3);font-size:13px;">est. 2021 · Portland, OR</div>
+                            <div style="font-weight:600;font-size:15px;">${esc(profile.name)}</div>
+                            <div style="color:var(--ink-3);font-size:13px;">${esc(profile.tagline)}</div>
                         </div>
                     </div>
                     <div class="detail-list">
-                        <div class="detail-row"><span class="dr-label">Legal name</span><span class="dr-value">Ektazept, Inc.</span></div>
-                        <div class="detail-row"><span class="dr-label">Domain</span><span class="dr-value mono">ektazept.io</span></div>
-                        <div class="detail-row"><span class="dr-label">Billing email</span><span class="dr-value mono">billing@ektazept.io</span></div>
-                        <div class="detail-row"><span class="dr-label">Currency</span><span class="dr-value">USD ($)</span></div>
-                        <div class="detail-row"><span class="dr-label">Fiscal year</span><span class="dr-value">Jan 1 – Dec 31</span></div>
+                        <div class="detail-row"><span class="dr-label">Legal name</span><span class="dr-value">${esc(profile.name)}</span></div>
+                        <div class="detail-row"><span class="dr-label">Domain</span><span class="dr-value mono">${esc(profile.domain)}</span></div>
+                        <div class="detail-row"><span class="dr-label">Billing email</span><span class="dr-value mono">${esc(profile.billingEmail)}</span></div>
+                        <div class="detail-row"><span class="dr-label">Currency</span><span class="dr-value">${esc(profile.currency)}</span></div>
+                        <div class="detail-row"><span class="dr-label">Fiscal year</span><span class="dr-value">${esc(profile.fiscalYear)}</span></div>
                         <div class="detail-row"><span class="dr-label">Locations</span><span class="dr-value">${locations.length}</span></div>
                         <div class="detail-row"><span class="dr-label">Headcount</span><span class="dr-value">${employees.length} in demo</span></div>
                     </div>
@@ -127,6 +128,30 @@ export function render() {
 }
 
 export function init() {
+    // Company profile edit
+    document.getElementById('profileEditBtn')?.addEventListener('click', () => {
+        const p = Storage.load('companyProfile');
+        Modal.form({
+            title: 'Edit company profile',
+            fields: `
+                ${FormUtils.field({ name: 'name', label: 'Legal name', required: true, value: p.name })}
+                ${FormUtils.field({ name: 'tagline', label: 'Tagline', placeholder: 'est. 2021 · Portland, OR', value: p.tagline })}
+                ${FormUtils.field({ name: 'domain', label: 'Domain', required: true, value: p.domain })}
+                ${FormUtils.field({ name: 'billingEmail', label: 'Billing email', type: 'email', required: true, value: p.billingEmail })}
+                ${FormUtils.field({ name: 'currency', label: 'Currency', type: 'select', required: true, value: p.currency, options: ['USD ($)', 'EUR (€)', 'GBP (£)', 'INR (₹)', 'AUD (A$)', 'CAD (C$)'] })}
+                ${FormUtils.field({ name: 'fiscalYear', label: 'Fiscal year', required: true, value: p.fiscalYear, placeholder: 'Jan 1 – Dec 31' })}
+            `,
+            submitLabel: 'Save profile',
+            onSubmit: (form) => {
+                if (!FormUtils.validate(form)) return false;
+                const d = FormUtils.getData(form);
+                Storage.save('companyProfile', { ...p, ...d });
+                Toast.success('Company profile updated');
+                window.erpApp.reload();
+            },
+        });
+    });
+
     // Department CRUD
     document.getElementById('deptAddBtn')?.addEventListener('click', () => {
         const employees = Storage.load('employees').map(e => e.name);
@@ -149,7 +174,7 @@ export function init() {
         });
     });
 
-    document.querySelectorAll('.table-container [data-edit]').forEach(btn => {
+    document.querySelectorAll('[data-edit]').forEach(btn => {
         btn.addEventListener('click', () => {
             const dept = Storage.load('departments').find(d => d.id === btn.dataset.edit);
             if (!dept) return;
@@ -174,7 +199,7 @@ export function init() {
         });
     });
 
-    document.querySelectorAll('.table-container [data-del]').forEach(btn => {
+    document.querySelectorAll('[data-del]').forEach(btn => {
         btn.addEventListener('click', () => {
             const dept = Storage.load('departments').find(d => d.id === btn.dataset.del);
             Modal.confirm({
