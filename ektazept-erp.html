@@ -63,7 +63,13 @@
             --ease: cubic-bezier(0.22, 1, 0.36, 1);
         }
 
-        html { font-size: 14px; }
+        /* Always reserve the scrollbar gutter: the page never changes width
+           when switching between short and tall modules (no layout shake). */
+        html {
+            font-size: 14px;
+            overflow-y: scroll;
+            scrollbar-gutter: stable;
+        }
         body {
             font-family: var(--font);
             background: var(--bg);

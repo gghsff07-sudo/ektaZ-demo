@@ -10,6 +10,8 @@ class ERPApp {
         this.setupNavigation();
         this.setupKeyboardShortcuts();
         this.setupMobileMenu();
+        // Long sidebar (27 modules) can restore a stale scroll offset — start at top
+        document.querySelector('.sidebar-nav')?.scrollTo(0, 0);
         this.loadModule('dashboard');
     }
 
@@ -21,6 +23,10 @@ class ERPApp {
                 const module = item.dataset.module;
 
                 if (module) {
+                    // Jump to top instantly BEFORE loading so the skeleton
+                    // renders at the top of the page (no scroll jump after)
+                    window.scrollTo({ top: 0, behavior: 'instant' });
+
                     this.loadModule(module);
                     this.setActiveNav(item);
 
@@ -28,11 +34,25 @@ class ERPApp {
                     if (window.innerWidth <= 768) {
                         document.getElementById('sidebar').classList.remove('mobile-open');
                     }
-
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
                 }
             });
+
+            // Phase 3 optimization: preload a module on hover/focus so the
+            // switch feels instant. The import is cached by the browser.
+            const module = item.dataset.module;
+            if (module) {
+                item.addEventListener('mouseenter', () => this.preloadModule(module), { once: true });
+                item.addEventListener('focus', () => this.preloadModule(module), { once: true });
+            }
         });
+    }
+
+    /** Warm the module cache without rendering (hover/focus preloading). */
+    preloadModule(moduleName) {
+        if (this.modules[moduleName]) return;
+        import(`./modules/${moduleName}.js`)
+            .then(m => { this.modules[moduleName] = m; })
+            .catch(() => { /* surfaced on real load */ });
     }
 
     setActiveNav(activeItem) {
@@ -40,13 +60,21 @@ class ERPApp {
             item.classList.remove('active');
         });
         activeItem.classList.add('active');
+        // Keep the active item fully visible inside the scrollable nav
+        activeItem.scrollIntoView({ block: 'nearest' });
     }
 
     async loadModule(moduleName) {
         const contentArea = document.querySelector('.content-area');
+        if (!contentArea) return;
 
-        // Loading state: one quiet fade, no spinner art
-        contentArea.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;min-height:400px;color:var(--ink-3);font-size:14px;">Loading…</div>';
+        // 1. Lock the current height so the page never collapses mid-switch
+        const currentHeight = contentArea.offsetHeight;
+        contentArea.style.minHeight = `${Math.max(currentHeight, 500)}px`;
+
+        // 2. Show a skeleton that matches the incoming module's shape
+        contentArea.classList.add('module-loading');
+        contentArea.innerHTML = this.renderSkeletonForModule(moduleName);
 
         try {
             const module = await import(`./modules/${moduleName}.js`);
@@ -55,23 +83,126 @@ class ERPApp {
             this.currentModule = moduleName;
 
             if (module.render) {
+                // 3. Render the real content, then let the DOM settle before
+                //    measuring/animating so the layout is stable
                 contentArea.innerHTML = module.render();
+                await new Promise(resolve => setTimeout(resolve, 50));
+
                 if (module.init) {
                     module.init();
                 }
-                // Short entrance: fade and rise, once
-                contentArea.animate(
-                    [
-                        { opacity: 0, transform: 'translateY(6px)' },
-                        { opacity: 1, transform: 'translateY(0)' },
-                    ],
-                    { duration: 240, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
-                );
+
+                // 4. Unlock the height after the entrance animation runs
+                const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                requestAnimationFrame(() => {
+                    contentArea.classList.remove('module-loading');
+                    setTimeout(() => {
+                        // Only clear if another module load hasn't re-locked it
+                        if (!contentArea.classList.contains('module-loading')) {
+                            contentArea.style.minHeight = '';
+                        }
+                    }, 250);
+                });
+
+                // 5. Short entrance: fade and rise, once
+                if (!reducedMotion) {
+                    contentArea.animate(
+                        [
+                            { opacity: 0, transform: 'translateY(6px)' },
+                            { opacity: 1, transform: 'translateY(0)' },
+                        ],
+                        { duration: 240, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+                    );
+                }
             }
         } catch (error) {
             console.error(`Error loading module ${moduleName}:`, error);
+            contentArea.classList.remove('module-loading');
+            contentArea.style.minHeight = '';
             this.showUnderConstruction(moduleName);
         }
+    }
+
+    /* ---------- Skeletons (shape-matched placeholders while a module loads) ---------- */
+
+    renderSkeletonForModule(moduleName) {
+        switch (moduleName) {
+            case 'dashboard':
+            case 'analytics':
+                return this.renderKpiSkeleton();
+            case 'orders':
+            case 'employees':
+            case 'inventory':
+            case 'invoices':
+            case 'attendance':
+            case 'payroll':
+            case 'purchasing':
+            case 'accounting':
+            case 'payments':
+            case 'tickets':
+            case 'knowledge':
+            case 'subscriptions':
+            case 'crm':
+                return this.renderTableSkeleton();
+            case 'projects':
+            case 'tasks':
+            case 'leads':
+            case 'sales':
+            case 'marketing':
+            case 'plans':
+                return this.renderCardSkeleton();
+            default:
+                return this.renderGenericSkeleton();
+        }
+    }
+
+    renderKpiSkeleton() {
+        return `
+            <div class="skeleton-dashboard">
+                <div class="skeleton-kpi-row">
+                    ${'<div class="skeleton-kpi-card"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>'.repeat(4)}
+                </div>
+                <div class="module-loader">
+                    <div class="loader-spinner"></div>
+                    <p>Loading…</p>
+                </div>
+            </div>
+        `;
+    }
+
+    renderTableSkeleton() {
+        return `
+            <div class="skeleton-table">
+                ${'<div class="skeleton-table-row"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>'.repeat(8)}
+            </div>
+            <div class="module-loader">
+                <div class="loader-spinner"></div>
+                <p>Loading…</p>
+            </div>
+        `;
+    }
+
+    renderCardSkeleton() {
+        return `
+            <div class="skeleton-cards">
+                ${'<div class="skeleton-card"><div class="skeleton" style="height:16px;width:60%;margin-bottom:14px;"></div><div class="skeleton" style="height:12px;width:90%;margin-bottom:8px;"></div><div class="skeleton" style="height:12px;width:40%;"></div></div>'.repeat(4)}
+            </div>
+            <div class="module-loader">
+                <div class="loader-spinner"></div>
+                <p>Loading…</p>
+            </div>
+        `;
+    }
+
+    renderGenericSkeleton() {
+        return `
+            <div class="skeleton" style="height:32px;width:220px;margin-bottom:20px;"></div>
+            <div class="skeleton" style="height:280px;width:100%;"></div>
+            <div class="module-loader">
+                <div class="loader-spinner"></div>
+                <p>Loading…</p>
+            </div>
+        `;
     }
 
     /** Navigate to another module (usable from inside any module). */
